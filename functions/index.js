@@ -50,7 +50,6 @@ exports.pushTokboxSessionId = functions.database.ref('/meets/{subscriberId}/{pub
   return event.data.ref.child('tokbox_id').set('1_MX40NTk0NzE4Mn5-MTUwMzg2NzI5NTI2Nn50MnlTbVZ1dXNoRzJkdzhLWmNvVGtBTWJ-UH4');
   //return event.data.ref.parent.child('uppercase').set(uppercase);
 });
-
 // CANT DO THIS As .info is not available
 // exports.addPresence = functions.database.ref('.info/connected')
 // .onWrite(event => {
@@ -69,3 +68,47 @@ exports.pushTokboxSessionId = functions.database.ref('/meets/{subscriberId}/{pub
     // }
     // return event.data.ref.parent.child('uppercase').set(uppercase);
   // });
+exports.notifyNewEvent = functions.database.ref('/events/{eventId}')
+.onWrite(event => {
+  const events_message = event.data.current.val();
+  const talentId = events_message.talentId;
+  //const receiverUid = message.to;
+  const promises = [];
+
+  // if (senderUid == receiverUid) {
+  //     //if sender is receiver, don't send notification
+  //     promises.push(event.data.current.ref.remove());
+  //     return Promise.all(promises);
+  // }
+
+  const getInstanceIdPromise = admin.database().ref(`/users/${talentId}`).once('value');
+  //const getReceiverUidPromise = admin.auth().getUser(receiverUid);
+
+  return Promise.all([getInstanceIdPromise]).then(results => {
+      //const instanceId = results[0].val();
+      //const senderUid = message.from;
+      //const receiver = results[1];
+      console.log('notifying topic about ' + events_message.eventId + ' from ' + talentId);
+
+      const payload = {
+          data: {
+              message: "message data"
+          },
+          notification: {
+              title: "Visit now online",
+              body: events_message.talentName,
+              //icon: receiver.photoURL
+          }
+      };
+
+      admin.messaging().sendToTopic("talent_start_event",payload)
+          .then(function (response) {
+              console.log("Successfully sent message:", response);
+          })
+          .catch(function (error) {
+              console.log("Error sending message:", error);
+          });
+  });
+});
+
+
