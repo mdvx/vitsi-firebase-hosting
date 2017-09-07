@@ -61,8 +61,8 @@ exports.notifyNewEvent2 = functions.database.ref('/events/{talentId}')
 
     if (!eventSnap.hasChild('tokbox')) {
       return eventSnap.ref.child('tokbox').set( { 
-        tokboxSessionId: session.sessionId, 
-        tokboxToken: token //, 
+        sessionId: session.sessionId, 
+        token: token //, 
         // /tokboxSession: session
       });
     }
