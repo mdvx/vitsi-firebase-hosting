@@ -25,70 +25,56 @@ exports.addWelcomeMessages = functions.auth.user().onCreate(event => {
   });
 });
 
-// Listens for new messages added to /messages/:pushId/original and creates an
-// uppercase version of the message to /messages/:pushId/uppercase
-// exports.makeUppercase = functions.database.ref('/messages/{pushId}/original')
+var apiKey = '45947182',
+apiSecret = '9b5f8da83b0b66a309c2dda52ab5e7fd542fdd3a';
+
+var OpenTok = require('opentok'),
+opentok = new OpenTok(apiKey, apiSecret);
+
+// exports.pushTokboxSessionId = functions.database.ref('/meets/{subscriberId}/{publisherId}')
 // .onWrite(event => {
 //   // Grab the current value of what was written to the Realtime Database.
-//   const original = event.data.val();
-//   console.log('Uppercasing', event.params.pushId, original);
-//   const uppercase = original.toUpperCase();
+//   // const original = event.data.val();
+//   console.log('meets ', event.params.subscriberId, event.params.subscriberId);
 //   // You must return a Promise when performing asynchronous tasks inside a Functions such as
 //   // writing to the Firebase Realtime Database.
-//   // Setting an "uppercase" sibling in the Realtime Database returns a Promise.
-//   return event.data.ref.parent.child('uppercase').set(uppercase);
+//   return event.data.ref.child('tokbox_id').set('1_MX40NTk0NzE4Mn5-MTUwMzg2NzI5NTI2Nn50MnlTbVZ1dXNoRzJkdzhLWmNvVGtBTWJ-UH4');
 // });
 
-exports.pushTokboxSessionId = functions.database.ref('/meets/{subscriberId}/{publisherId}')
-.onWrite(event => {
-  // Grab the current value of what was written to the Realtime Database.
-  // const original = event.data.val();
-  console.log('meets ', event.params.subscriberId, event.params.subscriberId);
-  // You must return a Promise when performing asynchronous tasks inside a Functions such as
-  // writing to the Firebase Realtime Database.
-  // Setting an "uppercase" sibling in the Realtime Database returns a Promise.
-  return event.data.ref.child('tokbox_id').set('1_MX40NTk0NzE4Mn5-MTUwMzg2NzI5NTI2Nn50MnlTbVZ1dXNoRzJkdzhLWmNvVGtBTWJ-UH4');
-  //return event.data.ref.parent.child('uppercase').set(uppercase);
-});
-// CANT DO THIS As .info is not available
-// exports.addPresence = functions.database.ref('.info/connected')
-// .onWrite(event => {
-    //console.log("makePresence");
-    // Exit when the data is deleted.
-    // if (!event.data.exists()) {
-    //   return;
-    // }
-    // const original = event.data.val();
+exports.notifyNewEvent2 = functions.database.ref('/events/{talentId}')
+.onUpdate(event => {
+  const eventSnap = event.data.current;
+  const eventData = eventSnap.val();
+  const talentId = eventData.talentId;
 
-    // if (event.data.val()) {
-    //   var usersRef = admin.database().ref('presence').child("marc");
-    //   userRef.onDisconnect().remove();
-    //   return userRef.set(true)
-    //     .catch( error => { console.log("Error creating new user:", error); });
-    // }
-    // return event.data.ref.parent.child('uppercase').set(uppercase);
-  // });
-exports.notifyNewEvent = functions.database.ref('/events/{eventId}')
-.onWrite(event => {
-  const events_message = event.data.current.val();
-  const talentId = events_message.talentId;
-  //const receiverUid = message.to;
-  const promises = [];
+  console.info("calling createSession: " + talentId);  
+  const addTokboxPromise = opentok.createSession(function(err, session) {
+    if (err) {
+        console.log("createSession: "+ err);  
+        return;
+    } 
+    
+    console.log("got sessionId: " +session.sessionId);
+   
+    var token = session.generateToken();
+    console.log("got token: " +token);
 
-  // if (senderUid == receiverUid) {
-  //     //if sender is receiver, don't send notification
-  //     promises.push(event.data.current.ref.remove());
-  //     return Promise.all(promises);
-  // }
+    if (!eventSnap.hasChild('tokbox')) {
+      return eventSnap.ref.child('tokbox').set( { 
+        tokboxSessionId: session.sessionId, 
+        tokboxToken: token //, 
+        // /tokboxSession: session
+      });
+    }
+  });
 
   const getInstanceIdPromise = admin.database().ref(`/users/${talentId}`).once('value');
-  //const getReceiverUidPromise = admin.auth().getUser(receiverUid);
-
-  return Promise.all([getInstanceIdPromise]).then(results => {
+  
+  return Promise.all([getInstanceIdPromise,addTokboxPromise]).then(results => {
       //const instanceId = results[0].val();
-      //const senderUid = message.from;
+      const talent = results[0].val();
       //const receiver = results[1];
-      console.log('notifying topic about ' + events_message.eventId + ' from ' + talentId);
+      console.log('notifying topic about ' + eventData.eventId + ' from ' + talent.name);
 
       const payload = {
           data: {
@@ -96,7 +82,7 @@ exports.notifyNewEvent = functions.database.ref('/events/{eventId}')
           },
           notification: {
               title: "Visit now online",
-              body: events_message.talentName,
+              body: talent.name,
               //icon: receiver.photoURL
           }
       };
@@ -110,5 +96,3 @@ exports.notifyNewEvent = functions.database.ref('/events/{eventId}')
           });
   });
 });
-
-
