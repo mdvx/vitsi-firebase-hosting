@@ -41,7 +41,7 @@ opentok = new OpenTok(apiKey, apiSecret);
 //   return event.data.ref.child('tokbox_id').set('1_MX40NTk0NzE4Mn5-MTUwMzg2NzI5NTI2Nn50MnlTbVZ1dXNoRzJkdzhLWmNvVGtBTWJ-UH4');
 // });
 
-exports.notifyNewEvent2 = functions.database.ref('/events/{talentId}')
+exports.notifyNewEvent2 = functions.database.ref('/events/live/{talentId}')
 .onWrite(event => {
   const eventSnap = event.data.current;
   const eventData = eventSnap.val();
@@ -76,8 +76,8 @@ exports.notifyNewEvent2 = functions.database.ref('/events/{talentId}')
       var prom = eventSnap.ref.child('tokbox').set( { 
         sessionId: session.sessionId, 
         token: token, 
-        expireTime: expireDate.toLocaleString(),
-        options: tokenOptions
+        expireTime: expireDate.toLocaleString()
+        //options: tokenOptions
       });
       // promises.add(prom);
     }
