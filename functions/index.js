@@ -71,6 +71,8 @@ exports.notifyNewEvent = functions.database.ref('/events/{talentId}')
         sessionId: session.sessionId, 
         token: token, 
         expireTime: expireDate.toLocaleString()
+        // options: tokenOptions,
+        // session: session.toString()
       });
     }
   });
