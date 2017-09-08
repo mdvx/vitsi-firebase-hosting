@@ -41,21 +41,26 @@ opentok = new OpenTok(apiKey, apiSecret);
 //   return event.data.ref.child('tokbox_id').set('1_MX40NTk0NzE4Mn5-MTUwMzg2NzI5NTI2Nn50MnlTbVZ1dXNoRzJkdzhLWmNvVGtBTWJ-UH4');
 // });
 
-exports.notifyNewEvent = functions.database.ref('/events/{talentId}')
-.onUpdate(event => {
+exports.notifyNewEvent2 = functions.database.ref('/events/{talentId}')
+.onWrite(event => {
   const eventSnap = event.data.current;
   const eventData = eventSnap.val();
   const talentId = eventData.talentId;
 
+  const getInstanceIdPromise = admin.database().ref(`/users/${talentId}`).once('value');
+  
   console.info("calling createSession: " + talentId);  
   const addTokboxPromise = opentok.createSession(function(err, session) {
     if (err) {
         console.log("createSession: "+ err);  
-        return;
+        return eventSnap.ref.child('tokbox').set( { 
+          sessionId: session.sessionId, 
+          error: err
+        });
     } 
     
     console.log("got sessionId: " +session.sessionId);
-   
+    
     var expireDate = new Date(new Date().getTime() + (5 * 60 * 1000));
     var tokenOptions = {
       role: "publisher",
@@ -66,19 +71,18 @@ exports.notifyNewEvent = functions.database.ref('/events/{talentId}')
     var token = session.generateToken();
     console.log("got token: " +token);
 
+    var promises = [getInstanceIdPromise,addTokboxPromise];
     if (!eventSnap.hasChild('tokbox')) {
-      return eventSnap.ref.child('tokbox').set( { 
+      var prom = eventSnap.ref.child('tokbox').set( { 
         sessionId: session.sessionId, 
         token: token, 
-        expireTime: expireDate.toLocaleString()
-        // options: tokenOptions,
-        // session: session.toString()
+        expireTime: expireDate.toLocaleString(),
+        options: tokenOptions
       });
+      // promises.add(prom);
     }
   });
 
-  const getInstanceIdPromise = admin.database().ref(`/users/${talentId}`).once('value');
-  
   return Promise.all([getInstanceIdPromise,addTokboxPromise]).then(results => {
       //const instanceId = results[0].val();
       const talent = results[0].val();
