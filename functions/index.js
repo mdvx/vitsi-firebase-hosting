@@ -56,19 +56,21 @@ exports.notifyNewEvent2 = functions.database.ref('/events/{talentId}')
     
     console.log("got sessionId: " +session.sessionId);
    
-    var tokenOptions = {};
-    tokenOptions.role = "publisher";
-    tokenOptions.data = "talentId="+talentId;
-    tokenOptions.expireTime = (new Date().getTime() / 1000) + (5 * 60);  // expires in 5 minutes
+    var expireDate = (new Date().getTime() / 1000) + (5 * 60);
+    var tokenOptions = {
+      role: "publisher",
+      data: "talentId="+talentId,
+      expireTime: expireDate    // expires in 5 minutes
+    };
     
-    var token = session.generateToken(tokenOptions);
+    var token = session.generateToken();
     console.log("got token: " +token);
 
     if (!eventSnap.hasChild('tokbox')) {
       return eventSnap.ref.child('tokbox').set( { 
         sessionId: session.sessionId, 
         token: token, 
-        expireTime: tokenOptions.expireTime
+        expireTime: expireDate.toLocaleString()
       });
     }
   });
