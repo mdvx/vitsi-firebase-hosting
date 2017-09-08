@@ -41,7 +41,7 @@ opentok = new OpenTok(apiKey, apiSecret);
 //   return event.data.ref.child('tokbox_id').set('1_MX40NTk0NzE4Mn5-MTUwMzg2NzI5NTI2Nn50MnlTbVZ1dXNoRzJkdzhLWmNvVGtBTWJ-UH4');
 // });
 
-exports.notifyNewEvent2 = functions.database.ref('/events/{talentId}')
+exports.notifyNewEvent = functions.database.ref('/events/{talentId}')
 .onUpdate(event => {
   const eventSnap = event.data.current;
   const eventData = eventSnap.val();
@@ -56,11 +56,11 @@ exports.notifyNewEvent2 = functions.database.ref('/events/{talentId}')
     
     console.log("got sessionId: " +session.sessionId);
    
-    var expireDate = (new Date().getTime() / 1000) + (5 * 60);
+    var expireDate = new Date(new Date().getTime() + (5 * 60 * 1000));
     var tokenOptions = {
       role: "publisher",
       data: "talentId="+talentId,
-      expireTime: expireDate    // expires in 5 minutes
+      expireTime: expireDate.getTime() / 1000    // expires in 5 minutes
     };
     
     var token = session.generateToken();
