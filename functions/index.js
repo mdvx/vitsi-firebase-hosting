@@ -41,71 +41,76 @@ opentok = new OpenTok(apiKey, apiSecret);
 //   return event.data.ref.child('tokbox_id').set('1_MX40NTk0NzE4Mn5-MTUwMzg2NzI5NTI2Nn50MnlTbVZ1dXNoRzJkdzhLWmNvVGtBTWJ-UH4');
 // });
 
-exports.notifyNewEvent2 = functions.database.ref('/events/live/{talentId}')
-.onWrite(event => {
-  const eventSnap = event.data.current;
+exports.onCreateLiveEvent = functions.database.ref('/events/live/{talentId}')
+.onCreate(event => {
+  const liveEventSnap = event.data.current;
+
+  if (!liveEventSnap.hasChild('tokbox')) {  // avoid recursive call
+    return createTokboxSession(liveEventSnap);
+  }    
+});
+
+function createTokboxSession(eventSnap) {
   const eventData = eventSnap.val();
-  const talentId = eventData.talentId;
-
-  const getInstanceIdPromise = admin.database().ref(`/users/${talentId}`).once('value');
-  
-  console.info("calling createSession: " + talentId);  
-  const addTokboxPromise = opentok.createSession(function(err, session) {
+  console.info("calling createTokboxSession: " + eventData.talentName);  
+  return opentok.createSession(function(err, session) {
+    var tokRef = eventSnap.ref.child('tokbox');
     if (err) {
-        console.log("createSession: "+ err);  
-        return eventSnap.ref.child('tokbox').set( { 
-          sessionId: session.sessionId, 
-          error: err
-        });
-    } 
-    
-    console.log("got sessionId: " +session.sessionId);
-    
-    var expireDate = new Date(new Date().getTime() + (5 * 60 * 1000));
-    var tokenOptions = {
-      role: "publisher",
-      data: "talentId="+talentId,
-      expireTime: expireDate.getTime() / 1000    // expires in 5 minutes
-    };
-    
-    var token = session.generateToken();
-    console.log("got token: " +token);
-
-    var promises = [getInstanceIdPromise,addTokboxPromise];
-    if (!eventSnap.hasChild('tokbox')) {
-      var prom = eventSnap.ref.child('tokbox').set( { 
-        sessionId: session.sessionId, 
-        token: token, 
-        expireTime: expireDate.toLocaleString()
-        //options: tokenOptions
-      });
-      // promises.add(prom);
-    }
-  });
-
-  return Promise.all([getInstanceIdPromise,addTokboxPromise]).then(results => {
-      //const instanceId = results[0].val();
-      const talent = results[0].val();
-      //const receiver = results[1];
-      console.log('notifying topic about ' + eventData.eventId + ' from ' + talent.name);
-
-      const payload = {
-          data: {
-              message: "message data"
-          },
-          notification: {
-              title: "Visit now online",
-              body: talent.name,
-              //icon: receiver.photoURL
-          }
+        console.log("createSession err: "+ err);  
+        return tokRef.set( { error: err });
+    } else {
+      var expires = new Date(new Date().getTime() + (5 * 60 * 1000));
+      var tokenOptions = {
+        role: "publisher",
+        data: "talentId="+eventData.talentId,
+        expireTime: expires.getTime() / 1000    // expires in 5 minutes
       };
 
-      admin.messaging().sendToTopic("talent_start_event",payload)
-          .then(function (response) {
-              console.log("Successfully sent message:", response);
-          })
-          .catch(function (error) {
-              console.log("Error sending message:", error);
-          });
+      var token = session.generateToken(tokenOptions);
+      console.log(`createSession got session/token: ${session.sessionId}/${token}`);
+
+      return tokRef.set( { 
+        sessionId: session.sessionId, 
+        token: token, 
+        expireTime: expires.toLocaleString()
+      });
+    }
+  });
+}
+
+exports.onCreateVisit = functions.database.ref('/events/live/{talentId}/visits/{visitId}')
+.onCreate(event => {
+  const visitSnap = event.data.current;
+  const visitData = visitSnap.val();
+  const talentId = event.talentId;
+  const visitId = event.visitId;
+  const visitorId = visitData.visitId;
+  
+  return functions.database.ref(`/users/${talentId}`).once('value').then( function(snaphot) {
+    notifyTalentOnline(snaphot.val());
   });
 });
+
+function notifyTalentOnline(talent) {
+  return sendNotificationToTopic('talent_start_event',"Visit now online",talent.name);
+}  
+function sendNotificationToTopic(topic,title,body) {
+  const payload = {
+    data: {
+        message: title
+    },
+    notification: {
+        title: title,
+        body: body
+        //icon: receiver.photoURL
+    }
+  };
+
+  return admin.messaging().sendToTopic(topic,payload)
+    .then(function (response) {
+        console.log("Successfully sent message:", response);
+    })
+    .catch(function (error) {
+        console.log("Error sending message:", error);
+    });
+}
