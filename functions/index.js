@@ -59,7 +59,7 @@ function createTokboxSession(eventSnap) {
         console.log("createSession err: "+ err);  
         return tokRef.set( { error: err });
     } else {
-      var expires = new Date(new Date().getTime() + (5 * 60 * 1000));
+      var expires = new Date(new Date().getTime() + (15 * 60 * 1000));  // 15 minutes
       var tokenOptions = {
         role: "publisher",
         data: "talentId="+eventData.talentId,
