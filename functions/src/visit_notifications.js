@@ -1,7 +1,7 @@
 function notifyTalentOnline(talent) {
     return sendNotificationToTopic('talent_start_event',"Visit now online",talent.name);
-  }  
-  function sendNotificationToTopic(topic,title,body) {
+}  
+function sendNotificationToTopic(topic,title,body) {
     const payload = {
       data: {
           message: title

@@ -9,18 +9,23 @@ var OpenTok = require('opentok'),
 
 exports.createTokboxSession = eventSnap => {
     const eventData = eventSnap.val();
-    console.info("calling createTokboxSession: " + eventData.talentName);  
-    return opentok.createSession(function(err, session) {
+    console.info("calling createTokboxSession: " + eventData.talentDisplayName); 
+    
+    var sessionOptions = { mediaMode:'routed', archiveMode: 'always' };
+
+    return opentok.createSession( sessionOptions,
+      function(err, session) {
       var tokRef = eventSnap.ref.child('tokbox');
       if (err) {
-          console.log("createSession err: "+ err);  
+          console.error("createSession err: ", err);  
           return tokRef.set( { error: err });
       } else {
+        //console.log("createSession session: "+ session.sessionId);  
         var expires = new Date(new Date().getTime() + (15 * 60 * 1000));  // 15 minutes
         var tokenOptions = {
           role: "publisher",
           data: "talentId="+eventData.talentId,
-          expireTime: expires.getTime() / 1000    // expires in 5 minutes
+          expireTime: expires.getTime() / 1000    
         };
   
         var token = session.generateToken(tokenOptions);
