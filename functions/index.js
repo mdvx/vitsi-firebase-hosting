@@ -2,7 +2,7 @@ const functions = require('firebase-functions');
 const admin = require('firebase-admin');
 admin.initializeApp(functions.config().firebase);
 
-require('./src/visit_events.js')(exports);
+require('./src/visit_appearances.js')(exports);
 require('./src/visit_messenger.js')(exports);
 
 
