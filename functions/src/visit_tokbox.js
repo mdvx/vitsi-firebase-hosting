@@ -7,15 +7,15 @@ var apiKey = '45947182',
 var OpenTok = require('opentok'),
     opentok = new OpenTok(apiKey, apiSecret);
 
-exports.createTokboxSession = eventSnap => {
-    const eventData = eventSnap.val();
+exports.createTokboxSession = appearanceSnap => {
+    const eventData = appearanceSnap.val();
     console.info("calling createTokboxSession: " + eventData.talentDisplayName); 
     
     var sessionOptions = { mediaMode:'routed', archiveMode: 'always' };
 
     return opentok.createSession( sessionOptions,
       function(err, session) {
-      var tokRef = eventSnap.ref.child('tokbox');
+      var tokRef = appearanceSnap.ref.child('tokbox');
       if (err) {
           console.error("createSession err: ", err);  
           return tokRef.set( { error: err });
@@ -40,6 +40,9 @@ exports.createTokboxSession = eventSnap => {
     });
   }
 
+  exports.deleteTokboxSession = appearanceRef => {
+    appearanceRef.child('tokbox').remove();
+  }
 // exports.pushTokboxSessionId = functions.database.ref('/meets/{subscriberId}/{publisherId}')
 // .onWrite(event => {
 //   // Grab the current value of what was written to the Realtime Database.
