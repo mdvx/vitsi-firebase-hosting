@@ -1,0 +1,96 @@
+const functions = require('firebase-functions');
+const admin = require('firebase-admin');
+const notifications = require('./visit_notifications');
+const wrap_tokbox = require('./visit_tokbox');
+
+module.exports = function(exports) {
+  exports.onAppearanceCreate = functions.database.ref('/appearances/{appearanceId}').onCreate(event => {
+    const liveEventSnap = event.data.current;
+
+    // if (liveEventSnap.hasChild('isLive')) {
+    //   if (!liveEventSnap.hasChild('tokbox')) {  // avoid recursive call
+    //     return wrap_tokbox.createTokboxSession(liveEventSnap);
+    //   }    
+    // }
+  });
+
+  exports.onAppearanceLive = functions.database.ref('/appearances/{appearanceId}/isLive').onWrite( event => {
+    //const isLiveSnap = event.data.current; 
+    const isLive = event.data.val();
+    const appearanceRef = event.data.ref.parent;
+    console.log("appearanceRef.key: ", appearanceRef.key);
+    
+    if (isLive) {
+      return appearanceRef.once('value').then( function(snap) {
+        //console.log("liveEventSnap: ", liveEventSnap.val());
+        wrap_tokbox.createTokboxSession(snap);
+      });
+    } else {
+      console.log("isLive: ", isLive);
+      wrap_tokbox.deleteTokboxSession(appearanceRef);
+    }
+  })
+  // exports.onVisitCreate = functions.database.ref('/appearances/{appearanceId}/visits/{visitId}').onWrite(event => {
+  //   const visitSnap = event.data.current;
+  //   const visitData = visitSnap.val();
+  //   const appearanceId = event.appearanceId;
+  //   //const talentId = event.talentId;
+  //   const visitId = event.visitId;
+  //   const visitorId = visitData.visitId;
+
+  //   return functions.database.ref(event.data.ref.parent.parent).once('value').then( function(eventSnap) {
+  //     const talentId = eventSnap.val().talentId;
+  //     functions.database.ref(`/users/${talentId}`).once('value').then( function(talentSnap) {
+  //       notifications.notifyTalentOnline(talentSnap.val());
+  //     });
+  //   });
+  // });
+
+  exports.onCallCreate = functions.database.ref('/call/{visitorId}').onCreate(event => {
+    const callSnap = event.data.current;
+    const callData = callSnap.val();
+    const visitorId = event.data.key;
+    console.log("visitorId:", visitorId);
+    const query = admin.database().ref(`/users/${visitorId}`); //.orderByChild('firebaseIdToken');
+
+    return query.once('value').then(function(userSnap) {
+      const user = userSnap.val();
+      console.log("user:", user);
+
+      const token = user.firebaseIdToken;
+      console.log("token:", token);
+
+      const payload = {
+        data: callData,
+        notification: {
+            title: callData.path,
+            body: callData.appearanceId
+            //icon: receiver.photoURL
+        }
+      };
+      return admin.messaging().sendToDevice(token,payload)      
+        .then(function (response) {
+          console.log("Successfully sent message:", response);
+        })
+        .catch(function (error) {
+          console.log("Error sending message:", error);
+        });
+    });
+  });
+
+  exports.deleteOldAppearances =event => {
+    var ref = event.data.ref.parent; // reference to the items
+    var now = Date.now();
+    var cutoff = now - 1 * 60 * 60 * 1000;
+    var oldItemsQuery = ref.orderByChild('created').endAt(cutoff);
+    return oldItemsQuery.once('value', function(snapshot) {
+      // create a map with all children that need to be removed
+      var updates = {};
+      snapshot.forEach(function(child) {
+        updates[child.key] = null
+      });
+      // execute all updates in one go and return the result to end the function
+      return ref.update(updates);
+    });
+  };
+}
