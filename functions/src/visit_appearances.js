@@ -55,17 +55,16 @@ module.exports = function(exports) {
 
     return query.once('value').then(function(userSnap) {
       const user = userSnap.val();
-      console.log("user:", user);
+      console.log("user:", user.name);
 
       const token = user.firebaseIdToken;
-      console.log("token:", token);
+      //console.log("token:", token);
 
       const payload = {
         data: callData,
         notification: {
-            title: callData.path,
-            body: callData.appearanceId
-            //icon: receiver.photoURL
+            title: callData.talentName +" is calling now...",
+            body: "for your pledged Visit",
         }
       };
       return admin.messaging().sendToDevice(token,payload)      
