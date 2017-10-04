@@ -8,10 +8,11 @@ var OpenTok = require('opentok'),
     opentok = new OpenTok(apiKey, apiSecret);
 
 exports.createTokboxSession = appearanceSnap => {
-    const eventData = appearanceSnap.val();
-    console.info("calling createTokboxSession: " + eventData.talentDisplayName); 
+    const appearance = appearanceSnap.val();
+    console.info("calling createTokboxSession: " + appearance.talentDisplayName); 
     
-    var sessionOptions = { mediaMode:'routed', archiveMode: 'always' };
+    //var sessionOptions = { mediaMode:'routed', archiveMode: 'always' };
+    var sessionOptions = { mediaMode:'relayed', archiveMode: 'never' };
 
     return opentok.createSession( sessionOptions,
       function(err, session) {
@@ -24,7 +25,7 @@ exports.createTokboxSession = appearanceSnap => {
         var expires = new Date(new Date().getTime() + (15 * 60 * 1000));  // 15 minutes
         var tokenOptions = {
           role: "publisher",
-          data: "talentId="+eventData.talentId,
+          data: `talentDisplayName='${appearance.talentDisplayName}',appearanceId=${appearance.id},`,
           expireTime: expires.getTime() / 1000    
         };
   
