@@ -22,7 +22,7 @@ exports.createTokboxSession = appearanceSnap => {
           return tokRef.set( { error: err });
       } else {
         //console.log("createSession session: "+ session.sessionId);  
-        var expires = new Date(new Date().getTime() + (15 * 60 * 1000));  // 15 minutes
+        var expires = new Date(new Date().getTime() + (60 * 60 * 1000));  //60 minutes
         var tokenOptions = {
           role: "publisher",
           data: `talentDisplayName='${appearance.talentDisplayName}',appearanceId=${appearance.id},`,

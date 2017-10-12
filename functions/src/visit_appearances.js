@@ -55,7 +55,7 @@ module.exports = function(exports) {
 
     return query.once('value').then(function(userSnap) {
       const user = userSnap.val();
-      console.log("user:", user.name);
+      //console.log("user:", user.name);
 
       const token = user.firebaseIdToken;
       //console.log("token:", token);
@@ -63,19 +63,35 @@ module.exports = function(exports) {
       const payload = {
         data: callData,
         notification: {
-            title: callData.talentName +" is calling now...",
+            title: `${callData.talentDisplayName} is calling now...`,
             body: "for your pledged Visit",
         }
       };
       return admin.messaging().sendToDevice(token,payload)      
         .then(function (response) {
-          console.log("Successfully sent message:", response);
+          callSnap.ref.remove();
         })
         .catch(function (error) {
-          console.log("Error sending message:", error);
+          console.log("Error sending message (or deleting call):", error);
         });
     });
   });
+
+  // exports.onAppearanceDeleted = functions.database.ref('/appearances/{appearanceId}')
+  // .onDelete(event => {
+
+  //   // Remove all posts from that user
+  //   event.data.adminRef.getRoot().ref("/pledges/")
+  //       .orderByChild("userId")
+  //       .equalTo(event.params.userId)
+  //       .on("value")
+  //       .then(function(snapshot) {
+  //           snapshot.forEach(function(childSnapshot) {
+  //               childSnapshot.remove();
+  //           });
+  //       });
+
+  // });
 
   exports.deleteOldAppearances =event => {
     var ref = event.data.ref.parent; // reference to the items
@@ -92,4 +108,38 @@ module.exports = function(exports) {
       return ref.update(updates);
     });
   };
+
+  exports.onRequest = functions.https.onRequest((req, res) => {
+    //const callSnap = event.data.current;
+    //const callData = callSnap.val();
+    const visitorId = req.query.visitorId;
+    console.log("visitorId:", visitorId);
+    const query = admin.database().ref(`/users/${visitorId}`); //.orderByChild('firebaseIdToken');
+
+    return query.once('value').then(function(userSnap) {
+      const user = userSnap.val();
+      console.log("user:", user.name);
+
+      const token = user.firebaseIdToken;
+      //console.log("token:", token);
+
+      const payload = {
+        data: { 
+          appearanceId: req.query.appearanceId,
+          talentId: req.query.talentId
+        },
+        notification: {
+            title: `${req.query.talentDisplayName} is calling now...`,
+            body: "for your pledged Visit",
+        }
+      };
+      return admin.messaging().sendToDevice(token,payload)      
+        .then(function (response) {
+          console.log("Successfully sent message:", response);
+        })
+        .catch(function (error) {
+          console.log("Error sending message:", error);
+        });
+    });
+  });
 }
