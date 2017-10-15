@@ -12,7 +12,7 @@ exports.createTokboxSession = appearanceSnap => {
     console.info("calling createTokboxSession: " + appearance.talentDisplayName); 
     
     //var sessionOptions = { mediaMode:'routed', archiveMode: 'always' };
-    var sessionOptions = { mediaMode:'relayed', archiveMode: 'never' };
+    var sessionOptions = { mediaMode:'routed', archiveMode: 'manual' };
 
     return opentok.createSession( sessionOptions,
       function(err, session) {
