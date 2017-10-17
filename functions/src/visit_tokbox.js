@@ -37,7 +37,7 @@ exports.createTokboxSession = appearanceSnap => {
         jwt.sign( {
           iss: apiKey, 
           iat: Math.floor(Date.now() / 1000) - 30,
-          exp: Math.floor(Date.now() / 1000) + 300,
+          exp: expires.getTime() / 1000,   // expire webToken and session token at same time
           ist: 'project',
           jti: uuidv4()
         }, apiSecret,{algorithm:'HS256'}, function(err, webToken) {
