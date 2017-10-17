@@ -57,19 +57,17 @@ module.exports = function(exports) {
       const user = userSnap.val();
       //console.log("user:", user.name);
 
-      const deviceToken = user.firebaseIdToken;
+      const token = user.firebaseIdToken;
       //console.log("token:", token);
 
       const payload = {
-        priority : "high",
-        time_to_live : 15,  // seconds
+        data: callData,
         notification: {
             title: `${callData.talentDisplayName} is calling now...`,
             body: "for your pledged Visit",
-        },
-        data: callData,
+        }
       };
-      return admin.messaging().sendToDevice(deviceToken,payload)      
+      return admin.messaging().sendToDevice(token,payload)      
         .then(function (response) {
           callSnap.ref.remove();
         })

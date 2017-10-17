@@ -1,4 +1,6 @@
 const functions = require('firebase-functions');
+const jwt = require('jsonwebtoken');
+const uuidv4 = require('uuid/v4');
 
 //admin.initializeApp(functions.config().firebase);
 var apiKey = '45947182',
@@ -31,11 +33,25 @@ exports.createTokboxSession = appearanceSnap => {
   
         var token = session.generateToken(tokenOptions);
         console.log(`createSession got session/token: ${session.sessionId}/${token}`);
-  
-        return tokRef.set( { 
-          sessionId: session.sessionId, 
-          token: token, 
-          expireTime: expires.toLocaleString()
+
+        jwt.sign( {
+          iss: apiKey, 
+          iat: Math.floor(Date.now() / 1000) - 30,
+          exp: Math.floor(Date.now() / 1000) + 300,
+          ist: 'project',
+          jti: uuidv4()
+        }, apiSecret,{algorithm:'HS256'}, function(err, webToken) {
+
+          if (err) {
+            console.log(err);
+          }
+
+          return tokRef.set( { 
+            sessionId: session.sessionId, 
+            token: token, 
+            webToken: webToken,
+            expireTime: expires.toLocaleString()
+          });
         });
       }
     });
