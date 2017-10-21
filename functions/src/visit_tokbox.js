@@ -45,8 +45,11 @@ exports.createTokboxSession = appearanceSnap => {
         if (err) {
           console.error("jwt err: "+err);
           return tokRef.set( { 
-            sessionId: session.sessionId, 
             appearanceId: appearance.id,
+            talentId: appearance.talentId,
+            talentDisplayName: appearance.talentDisplayName,
+            talentImageUrl: appearance.talentImageUrl,
+            sessionId: session.sessionId, 
             token: token, 
             error: err.message,
             expireTime: expires.toLocaleString()
@@ -54,8 +57,11 @@ exports.createTokboxSession = appearanceSnap => {
         } else {
           //console.log("jwt webToken: "+webToken);
           return tokRef.set( { 
-            sessionId: session.sessionId, 
             appearanceId: appearance.id,
+            talentId: appearance.talentId,
+            talentDisplayName: appearance.talentDisplayName,
+            talentImageUrl: appearance.talentImageUrl,
+            sessionId: session.sessionId, 
             token: token, 
             webToken: webToken,
             expireTime: expires.toLocaleString()
