@@ -45,7 +45,10 @@ const wrap_tokbox = require('./visit_tokbox');
   //     });
   //   });
   // });
-
+  /**
+   * When a call object is created in the database, a notification is sent to the visitor
+   *   this is the dumb way to get calls working, callVisitor is prefered but does not work yet
+   */
   exports.onCallCreate = functions.database.ref('/call/{visitorId}').onCreate(event => {
     const callSnap = event.data.current;
     const callData = callSnap.val();
@@ -69,7 +72,7 @@ const wrap_tokbox = require('./visit_tokbox');
       };
       return admin.messaging().sendToDevice(token,payload)      
         .then(function (response) {
-          callSnap.ref.remove();
+          callSnap.ref.remove();  // after sending the Notification, delete the call, we dont need it any more
         })
         .catch(function (error) {
           console.error("Error sending message (or deleting call): ", error);
@@ -90,7 +93,9 @@ const wrap_tokbox = require('./visit_tokbox');
   //           });
   //       });
   // });
-
+  /**
+   * Function to delete appearances that are old - NOT USED
+   */
   exports.deleteOldAppearances =event => {
     var ref = event.data.ref.parent; // reference to the items
     var now = Date.now();
@@ -106,8 +111,12 @@ const wrap_tokbox = require('./visit_tokbox');
       return ref.update(updates);
     });
   };
-
-  exports.onRequest = functions.https.onRequest((req, res) => {
+  /**
+   * This HTTPS request sends a notification to the visitor when the talent is calling
+   *   The users firebaseIdToken is retrived from the user tree and the notifications is built and sent
+   * This is NONE-Functional so callCreate is used instead - these needs to be moved to XMPP
+   */
+  exports.onCallVisitor = functions.https.onRequest((req, res) => {
     //const callSnap = event.data.current;
     //const callData = callSnap.val();
     const visitorId = req.query.visitorId;
@@ -140,4 +149,4 @@ const wrap_tokbox = require('./visit_tokbox');
         });
     });
   });
- }
+}
