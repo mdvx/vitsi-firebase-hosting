@@ -78,3 +78,4 @@ exports.deleteTokboxSession = appearanceRef => {
 //   // writing to the Firebase Realtime Database.
 //   return event.data.ref.child('tokbox_id').set('1_MX40NTk0NzE4Mn5-MTUwMzg2NzI5NTI2Nn50MnlTbVZ1dXNoRzJkdzhLWmNvVGtBTWJ-UH4');
 // });
+

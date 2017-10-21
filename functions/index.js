@@ -4,6 +4,7 @@ admin.initializeApp(functions.config().firebase);
 
 require('./src/visit_appearances.js')(exports);
 require('./src/visit_messenger.js')(exports);
+require('./src/tokbox_monitoring.js')(exports);
 
 
 //exports.onCreateUser = functions.auth.user().onCreate(messengerModule.addWelcomeMessages);
