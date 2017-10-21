@@ -27,7 +27,7 @@ exports.createTokboxSession = appearanceSnap => {
       var expires = new Date(new Date().getTime() + (60 * 60 * 1000));  //60 minutes
       var tokenOptions = {
         role: "publisher",
-        data: `talentDisplayName='${appearance.talentDisplayName}',appearanceId=${appearance.id},`,
+        data: `${appearance.id}`,  // Max 1024 char string
         expireTime: expires.getTime() / 1000    
       };
 
