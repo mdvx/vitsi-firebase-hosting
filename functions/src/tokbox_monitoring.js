@@ -13,7 +13,7 @@ module.exports = function(exports) {
     exports.onMonitoring = functions.https.onRequest((req, res) => {
         //const callSnap = event.data.current;
         //const callData = callSnap.val();
-        console.log(req.body);
+        //console.log(req.body);
         admin.database().ref(`/sessions/tokbox/${req.body.sessionId}`).set(req.body);
 
         //const formattedDate = moment().format(format);

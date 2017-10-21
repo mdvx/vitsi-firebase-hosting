@@ -18,15 +18,15 @@ const wrap_tokbox = require('./visit_tokbox');
     //const isLiveSnap = event.data.current; 
     const isLive = event.data.val();
     const appearanceRef = event.data.ref.parent;
-    console.log("appearanceRef.key: ", appearanceRef.key);
+    //console.log("appearanceRef.key: ", appearanceRef.key);
 
     if (isLive) {
       return appearanceRef.once('value').then( function(snap) {
-        console.log("createTokboxSession: ", snap.val());
+        //console.log("createTokboxSession: ", snap.val());
         wrap_tokbox.createTokboxSession(snap);
       });
     } else {
-      console.log("isLive: ", isLive);
+      //console.log("isLive: ", isLive);
       wrap_tokbox.deleteTokboxSession(appearanceRef);
     }
   });
