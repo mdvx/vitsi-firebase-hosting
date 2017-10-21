@@ -46,6 +46,7 @@ exports.createTokboxSession = appearanceSnap => {
           console.error("jwt err: "+err);
           return tokRef.set( { 
             sessionId: session.sessionId, 
+            appearanceId: appearance.id,
             token: token, 
             error: err.message,
             expireTime: expires.toLocaleString()
@@ -54,6 +55,7 @@ exports.createTokboxSession = appearanceSnap => {
           console.log("jwt webToken: "+webToken);
           return tokRef.set( { 
             sessionId: session.sessionId, 
+            appearanceId: appearance.id,
             token: token, 
             webToken: webToken,
             expireTime: expires.toLocaleString()
