@@ -32,7 +32,7 @@ exports.createTokboxSession = appearanceSnap => {
       };
 
       var token = session.generateToken(tokenOptions);
-      console.log(`createSession got session/token: ${session.sessionId}/${token}`);
+      //console.log(`createSession got session/token: ${session.sessionId}/${token}`);
 
       jwt.sign( {
         iss: apiKey, 
@@ -52,7 +52,7 @@ exports.createTokboxSession = appearanceSnap => {
             expireTime: expires.toLocaleString()
           });
         } else {
-          console.log("jwt webToken: "+webToken);
+          //console.log("jwt webToken: "+webToken);
           return tokRef.set( { 
             sessionId: session.sessionId, 
             appearanceId: appearance.id,
