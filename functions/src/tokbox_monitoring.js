@@ -1,6 +1,6 @@
 const functions = require('firebase-functions');
 const admin = require('firebase-admin');
-
+const wrap_tokbox = require('./visit_tokbox');
 
 module.exports = function(exports) {
     /**
@@ -19,5 +19,44 @@ module.exports = function(exports) {
         //const formattedDate = moment().format(format);
         //console.log('OK', formattedDate);
         res.status(200).send("OK");
+    });
+
+    // TODO: this wide open - add security
+
+    exports.getArchive = functions.https.onRequest((req, res) => {
+        wrap_tokbox.getArchive(req.query.archiveId, (err,archive) => {
+            if (err) {
+                res.status(200).send(err);
+            } else {
+                res.status(200).send(archive);
+            }
+        });
+    });    
+    exports.stopArchive = functions.https.onRequest((req, res) => {
+        wrap_tokbox.stopArchive(req.query.archiveId, (err,archive) => {
+            if (err) {
+                res.status(200).send(err);
+            } else {
+                res.status(200).send(archive);
+            }
+        });
+    });
+    exports.startArchive = functions.https.onRequest((req, res) => {
+        wrap_tokbox.startArchive(req.query.sessionId, (err,archive) => {
+            if (err) {
+                res.status(200).send(err);
+            } else {
+                res.status(200).send(archive);
+            }
+        });
+    });    
+    exports.listArchives = functions.https.onRequest((req, res) => {
+        wrap_tokbox.listArchives((err,archives,count) => {
+            if (err) {
+                res.status(200).send(err);
+            } else {
+                res.status(200).send(archives);
+            }
+        });
     });
 }
