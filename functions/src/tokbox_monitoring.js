@@ -10,19 +10,29 @@ module.exports = function(exports) {
      * OpenTok https://tokbox.com/developer/guides/session-monitoring/
      * triggerUrl https://us-central1-visit-770e8.cloudfunctions.net/onMonitoring
      */
-    exports.onMonitoring = functions.https.onRequest((req, res) => {
+    exports.onSessionMonitoring = functions.https.onRequest((req, res) => {
         //const callSnap = event.data.current;
         //const callData = callSnap.val();
         console.log(req.body);
-        admin.database().ref(`/sessions/tokbox/${req.body.sessionId}`).set(req.body);
+        admin.database().ref(`/monitoring/sessions/${req.body.sessionId}`).set(req.body);
+
+        //const formattedDate = moment().format(format);
+        //console.log('OK', formattedDate);
+        res.status(200).send("OK");
+    });
+    exports.onArchiveMonitoring = functions.https.onRequest((req, res) => {
+        //const callSnap = event.data.current;
+        //const callData = callSnap.val();
+        console.log(req.body);
+        admin.database().ref(`/monitoring/archives/${req.body.id}`).set(req.body);
 
         //const formattedDate = moment().format(format);
         //console.log('OK', formattedDate);
         res.status(200).send("OK");
     });
 
-    // TODO: this wide open - add security
 
+    // TODO: this wide open - add security
     exports.getArchive = functions.https.onRequest((req, res) => {
         wrap_tokbox.getArchive(req.query.archiveId, (err,archive) => {
             if (err) {
