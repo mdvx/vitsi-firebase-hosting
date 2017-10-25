@@ -77,7 +77,7 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
                     expireTime: expires.toLocaleString()
                 };
             }
-            tokRef.set( tokbox);
+            //tokRef.set( tokbox);
             
             if (callback)
                 callback(tokbox);
