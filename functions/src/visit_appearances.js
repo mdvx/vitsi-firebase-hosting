@@ -144,18 +144,19 @@ module.exports = function(exports) {
      */
     exports.callVisitor = functions.https.onRequest((req, res) => {
         const visitorId = req.query.userId;
-        console.log("visitorId:", req.query);
+        // console.log("visitorId:", req.query);
         const query = admin.database().ref(`/users/${visitorId}`); //.orderByChild('firebaseIdToken');
 
         return query.once('value').then(function(userSnap) {
             const user = userSnap.val();
-            console.log("user:", user.name);
+            // console.log("user:", user.name);
 
             const token = user.firebaseIdToken;
             //console.log("token:", token);
 
             const payload = {
                 data: { 
+                    action: req.query.action,
                     visitorId: req.query.userId,
                     appearanceId: req.query.appearanceId,
                     talentId: req.query.talentId,
@@ -169,12 +170,12 @@ module.exports = function(exports) {
             };
             return admin.messaging().sendToDevice(token,payload)      
                 .then(function (response) {
-                    console.log("Successfully sent message:", response);
+                    // console.log("Successfully sent message:", response);
                     res.status(200).send(response);
                 })
-                .catch(function (error) {
-                    console.error("Error sending message:", error);
-                    res.status(200).send(error);
+                .catch(function (err) {
+                    console.error("Error sending message:", err);
+                    res.status(err.code || 500).send(err.message);
                 });
         }).catch(function(err) {
             res.status(err.code || 500).send(err.message);
