@@ -48,8 +48,8 @@ module.exports = function(exports) {
             return wrap_tokbox.createTokboxSession(snap, function(tokbox) {
                 res.status(200).send(tokbox);
             });
-        }).catch(function() {
-            res.status(200).send("Promise Rejected");
+        }).catch(function(err) {
+            res.status(err.code || 500).send(err.message);
         });
     });
 
@@ -72,36 +72,36 @@ module.exports = function(exports) {
      * When a call object is created in the database, a notification is sent to the visitor
      *   this is the dumb way to get calls working, callVisitor is prefered but does not work yet
      */
-    exports.onCallCreate = functions.database.ref('/call/{visitorId}').onCreate(event => {
-        const callSnap = event.data.current;
-        const callData = callSnap.val();
-        const visitorId = event.data.key;
-        console.log("visitorId: ", visitorId);
-        const query = admin.database().ref(`/users/${visitorId}`); //.orderByChild('firebaseIdToken');
+    // exports.onCallCreate = functions.database.ref('/call/{visitorId}').onCreate(event => {
+    //     const callSnap = event.data.current;
+    //     const callData = callSnap.val();
+    //     const visitorId = event.data.key;
+    //     console.log("visitorId: ", visitorId);
+    //     const query = admin.database().ref(`/users/${visitorId}`); //.orderByChild('firebaseIdToken');
 
-        return query.once('value').then(function(userSnap) {
-            const user = userSnap.val();
-            //console.log("user:", user.name);
+    //     return query.once('value').then(function(userSnap) {
+    //         const user = userSnap.val();
+    //         //console.log("user:", user.name);
 
-            const token = user.firebaseIdToken;
-            //console.log("token:", token);
+    //         const token = user.firebaseIdToken;
+    //         //console.log("token:", token);
 
-            const payload = {
-            data: callData,
-            notification: {
-                title: `${callData.talentDisplayName} is calling now...`,
-                body: "for your pledged Visit",
-            }
-            };
-            return admin.messaging().sendToDevice(token,payload)      
-            .then(function (response) {
-                callSnap.ref.remove();  // after sending the Notification, delete the call, we dont need it any more
-            })
-            .catch(function (error) {
-                console.error("Error sending message (or deleting call): ", error);
-            });
-        });
-    });
+    //         const payload = {
+    //         data: callData,
+    //         notification: {
+    //             title: `${callData.talentDisplayName} is calling now...`,
+    //             body: "for your pledged Visit",
+    //         }
+    //         };
+    //         return admin.messaging().sendToDevice(token,payload)      
+    //         .then(function (response) {
+    //             callSnap.ref.remove();  // after sending the Notification, delete the call, we dont need it any more
+    //         })
+    //         .catch(function (error) {
+    //             console.error("Error sending message (or deleting call): ", error);
+    //         });
+    //     });
+    // });
 
     /**
      * Cleanup after appearence is deleted
@@ -142,9 +142,9 @@ module.exports = function(exports) {
      *   The users firebaseIdToken is retrived from the user tree and the notifications is built and sent
      * This is NONE-Functional so callCreate is used instead - these needs to be moved to XMPP
      */
-    exports.onCallVisitor = functions.https.onRequest((req, res) => {
-        const visitorId = req.query.visitorId;
-        console.log("visitorId:", visitorId);
+    exports.callVisitor = functions.https.onRequest((req, res) => {
+        const visitorId = req.query.userId;
+        console.log("visitorId:", req.query);
         const query = admin.database().ref(`/users/${visitorId}`); //.orderByChild('firebaseIdToken');
 
         return query.once('value').then(function(userSnap) {
@@ -156,7 +156,7 @@ module.exports = function(exports) {
 
             const payload = {
                 data: { 
-                    visitorId: req.query.visitorId,
+                    visitorId: req.query.userId,
                     appearanceId: req.query.appearanceId,
                     talentId: req.query.talentId,
                     sessionId: req.query.sessionId,
@@ -176,6 +176,8 @@ module.exports = function(exports) {
                     console.error("Error sending message:", error);
                     res.status(200).send(error);
                 });
+        }).catch(function(err) {
+            res.status(err.code || 500).send(err.message);
         });
     });
 }
