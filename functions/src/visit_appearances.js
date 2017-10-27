@@ -171,7 +171,45 @@ module.exports = function(exports) {
             };
             return admin.messaging().sendToDevice(token,payload)      
                 .then(function (response) {
-                    console.log("Successfully sent message:", response);
+                    //console.log("Successfully sent message:", response);
+                    res.status(200).send(response);
+                })
+                .catch(function (err) {
+                    console.error("Error sending message:", err);
+                    res.status(err.code || 500).send(err.message);
+                });
+        }).catch(function(err) {
+            res.status(err.code || 500).send(err.message);
+        });
+    });
+    exports.endCallVisitor = functions.https.onRequest((req, res) => {
+        const visitorId = req.query.userId;
+        // console.log("visitorId:", req.query);
+        const query = admin.database().ref(`/users/${visitorId}`); //.orderByChild('firebaseIdToken');
+
+        return query.once('value').then(function(userSnap) {
+            const user = userSnap.val();
+            // console.log("user:", user.name);
+
+            const token = user.firebaseIdToken;
+            //console.log("token:", token);
+
+            const payload = {
+                data: { 
+                    action: req.query.action,
+                    appearanceId: req.query.appearanceId,
+                    sessionId: req.query.sessionId,
+                    talentId: req.query.talentId,
+                    talentDisplayName: req.query.talentDisplayName
+                },
+                notification: {
+                    title: `${req.query.talentDisplayName} hung up`,
+                    body: "for your pledged Visit",
+                }
+            };
+            return admin.messaging().sendToDevice(token,payload)      
+                .then(function (response) {
+                    //console.log("Successfully sent message:", response);
                     res.status(200).send(response);
                 })
                 .catch(function (err) {
