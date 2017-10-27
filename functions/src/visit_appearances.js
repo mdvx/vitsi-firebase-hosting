@@ -157,10 +157,11 @@ module.exports = function(exports) {
             const payload = {
                 data: { 
                     action: req.query.action,
-                    visitorId: req.query.userId,
+                    //visitorId: req.query.userId,
                     appearanceId: req.query.appearanceId,
-                    talentId: req.query.talentId,
                     sessionId: req.query.sessionId,
+                    token: req.query.token,
+                    talentId: req.query.talentId,
                     talentDisplayName: req.query.talentDisplayName
                 },
                 notification: {
@@ -170,7 +171,7 @@ module.exports = function(exports) {
             };
             return admin.messaging().sendToDevice(token,payload)      
                 .then(function (response) {
-                    // console.log("Successfully sent message:", response);
+                    console.log("Successfully sent message:", response);
                     res.status(200).send(response);
                 })
                 .catch(function (err) {
