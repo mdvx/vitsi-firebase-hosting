@@ -17,19 +17,6 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
     var sessionOptions = { mediaMode:'routed', archiveMode: 'manual' };
 
     return opentok.createSession( sessionOptions, function(err, session) {
-        var tokRef = appearanceSnap.ref.child('tokbox');
-        if (err) {
-            console.error("createSession err: ", err);  
-            return tokRef.set( { 
-                appearanceId: appearance.id,
-                talentId: appearance.talentId,
-                talentDisplayName: appearance.talentDisplayName,
-                talentImageUrl: appearance.talentImageUrl,
-                sessionId: session.sessionId, 
-                error: err
-            });
-        } 
-        
         //console.log("createSession session: "+ session.sessionId);  
         var expires = new Date(new Date().getTime() + (60 * 60 * 1000));  //60 minutes
         var tokenOptions = {
@@ -53,7 +40,6 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
 
             if (err) {
                 console.error("jwt err: "+err);
-                callback()
                 tokbox = { 
                     appearanceId: appearance.id,
                     talentId: appearance.talentId,
@@ -77,7 +63,6 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
                     expireTime: expires.toLocaleString()
                 };
             }
-            //tokRef.set( tokbox);
             
             if (callback)
                 callback(tokbox);
