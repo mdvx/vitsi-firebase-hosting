@@ -13,7 +13,7 @@ module.exports = function(exports) {
     exports.onSessionMonitoring = functions.https.onRequest((req, res) => {
         //const callSnap = event.data.current;
         //const callData = callSnap.val();
-        console.log(req.body);
+        //console.log(req.body);
         admin.database().ref(`/monitoring/sessions/${req.body.sessionId}`).set(req.body);
 
         //const formattedDate = moment().format(format);
@@ -23,7 +23,7 @@ module.exports = function(exports) {
     exports.onArchiveMonitoring = functions.https.onRequest((req, res) => {
         //const callSnap = event.data.current;
         //const callData = callSnap.val();
-        console.log(req.body);
+        //console.log(req.body);
         admin.database().ref(`/monitoring/archives/${req.body.id}`).set(req.body);
 
         //const formattedDate = moment().format(format);
