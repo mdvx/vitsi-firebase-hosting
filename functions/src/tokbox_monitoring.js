@@ -36,7 +36,7 @@ module.exports = function(exports) {
     exports.getArchive = functions.https.onRequest((req, res) => {
         wrap_tokbox.getArchive(req.query.archiveId, (err,archive) => {
             if (err) {
-                res.status(200).send(err);
+                res.status(err.code || 500).send(err);
             } else {
                 res.status(200).send(archive);
             }
@@ -45,7 +45,7 @@ module.exports = function(exports) {
     exports.stopArchive = functions.https.onRequest((req, res) => {
         wrap_tokbox.stopArchive(req.query.archiveId, (err,archive) => {
             if (err) {
-                res.status(200).send(err);
+                res.status(err.code || 500).send(err);
             } else {
                 res.status(200).send(archive);
             }
@@ -54,7 +54,7 @@ module.exports = function(exports) {
     exports.startArchive = functions.https.onRequest((req, res) => {
         wrap_tokbox.startArchive(req.query.sessionId, (err,archive) => {
             if (err) {
-                res.status(200).send(err);
+                res.status(err.code || 500).send(err);
             } else {
                 res.status(200).send(archive);
             }
@@ -63,7 +63,7 @@ module.exports = function(exports) {
     exports.listArchives = functions.https.onRequest((req, res) => {
         wrap_tokbox.listArchives((err,archives,count) => {
             if (err) {
-                res.status(200).send(err);
+                res.status(err.code || 500).send(err);
             } else {
                 res.status(200).send(archives);
             }
