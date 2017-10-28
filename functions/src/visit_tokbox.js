@@ -11,7 +11,7 @@ var OpenTok = require('opentok'),
 
 exports.createTokboxSession = (appearanceSnap, callback) => {
     const appearance = appearanceSnap.val();
-    console.info("calling createTokboxSession: " + appearance.talentDisplayName); 
+    //console.info("calling createTokboxSession: " + appearance.talentDisplayName); 
     
     //var sessionOptions = { mediaMode:'routed', archiveMode: 'always' };
     var sessionOptions = { mediaMode:'routed', archiveMode: 'manual' };

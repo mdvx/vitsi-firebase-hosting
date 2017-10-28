@@ -42,9 +42,6 @@ module.exports = function(exports) {
             var appearance = snap.val();
 
             //console.log('appearance: ' + appearance);
-
-            snap.ref.child("tokbox").set(null);  // deleted existing
-
             return wrap_tokbox.createTokboxSession(snap, function(tokbox) {
                 res.status(200).send(tokbox);
             });
