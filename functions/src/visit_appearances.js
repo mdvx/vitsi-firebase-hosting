@@ -35,13 +35,13 @@ module.exports = function(exports) {
    */
     exports.createAppearanceSession = functions.https.onRequest((req, res) => {
         const appearanceId = req.query.appearanceId;
-        console.log("appearanceId:", appearanceId);
+        //console.log("appearanceId:", appearanceId);
         const query = admin.database().ref(`/appearances/${appearanceId}`); 
 
         return query.once('value').then(function(snap) {
             var appearance = snap.val();
 
-            console.log('appearance: ' + appearance);
+            //console.log('appearance: ' + appearance);
 
             snap.ref.child("tokbox").set(null);  // deleted existing
 

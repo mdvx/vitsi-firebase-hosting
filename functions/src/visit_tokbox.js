@@ -30,7 +30,7 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
             });
         } 
         
-        console.log("createSession session: "+ session.sessionId);  
+        //console.log("createSession session: "+ session.sessionId);  
         var expires = new Date(new Date().getTime() + (60 * 60 * 1000));  //60 minutes
         var tokenOptions = {
             role: "publisher",
@@ -65,7 +65,7 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
                     expireTime: expires.toLocaleString()
                 };
             } else {
-                console.log("jwt webToken for: "+appearance.id);
+                //console.log("jwt webToken for: "+appearance.id);
                 tokbox = { 
                     appearanceId: appearance.id,
                     talentId: appearance.talentId,
