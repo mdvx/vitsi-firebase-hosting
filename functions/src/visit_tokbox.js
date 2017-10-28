@@ -35,7 +35,7 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
             ist: 'project',
             jti: uuidv4()
         }, apiSecret, {algorithm:'HS256'}, function(err, webToken) {
-            console.log("jwt.sign");  
+            //console.log("jwt.sign");  
             var tokbox;
 
             if (err) {
