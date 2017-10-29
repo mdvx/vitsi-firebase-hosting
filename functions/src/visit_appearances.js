@@ -159,11 +159,12 @@ module.exports = function(exports) {
                     sessionId: req.query.sessionId,
                     token: req.query.token,
                     talentId: req.query.talentId,
-                    talentDisplayName: req.query.talentDisplayName
+                    talentDisplayName: req.query.talentDisplayName,
                 },
                 notification: {
                     title: `${req.query.talentDisplayName} is calling now...`,
                     body: "for your pledged Visit",
+                    tag: req.query.talentId,
                 }
             };
             var options = {
@@ -200,13 +201,14 @@ module.exports = function(exports) {
                 data: { 
                     action: req.query.action,
                     appearanceId: req.query.appearanceId,
-                    sessionId: req.query.sessionId
+                    sessionId: req.query.sessionId,
                     // talentId: req.query.talentId,
                     // talentDisplayName: req.query.talentDisplayName
                 },
                 notification: {
                     title: `${req.query.talentDisplayName} hung up`,
                     body: "for your pledged Visit",
+                    tag: req.query.talentId,
                 }
             };
 
