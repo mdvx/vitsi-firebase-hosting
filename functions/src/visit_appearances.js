@@ -166,7 +166,12 @@ module.exports = function(exports) {
                     body: "for your pledged Visit",
                 }
             };
-            return admin.messaging().sendToDevice(token,payload)      
+            var options = {
+                priority: "high",
+                timeToLive: 5  // 5 seconds
+            };
+
+            return admin.messaging().sendToDevice( token, payload, options)
                 .then(function (response) {
                     //console.log("Successfully sent message:", response);
                     res.status(200).send(response);
@@ -204,7 +209,13 @@ module.exports = function(exports) {
                     body: "for your pledged Visit",
                 }
             };
-            return admin.messaging().sendToDevice(token,payload)      
+
+            var options = {
+                priority: "high",
+                timeToLive: 3  // 3 seconds
+            };
+
+            return admin.messaging().sendToDevice( token, payload, options)      
                 .then(function (response) {
                     //console.log("Successfully sent message:", response);
                     res.status(200).send(response);
