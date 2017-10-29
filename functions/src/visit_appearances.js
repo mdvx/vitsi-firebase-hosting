@@ -164,7 +164,7 @@ module.exports = function(exports) {
                 notification: {
                     title: `${req.query.talentDisplayName} is calling now...`,
                     body: "for your pledged Visit",
-                    tag: req.query.talentId,
+                    tag: req.query.talentId,   // on anrdoid, replaces existing notifications from this talent
                 }
             };
             var options = {
@@ -208,7 +208,7 @@ module.exports = function(exports) {
                 notification: {
                     title: `${req.query.talentDisplayName} hung up`,
                     body: "for your pledged Visit",
-                    tag: req.query.talentId,
+                    tag: req.query.talentId,    // on anrdoid, replaces existing notifications from this talent
                 }
             };
 
