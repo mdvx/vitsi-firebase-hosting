@@ -200,9 +200,9 @@ module.exports = function(exports) {
                 data: { 
                     action: req.query.action,
                     appearanceId: req.query.appearanceId,
-                    sessionId: req.query.sessionId,
-                    talentId: req.query.talentId,
-                    talentDisplayName: req.query.talentDisplayName
+                    sessionId: req.query.sessionId
+                    // talentId: req.query.talentId,
+                    // talentDisplayName: req.query.talentDisplayName
                 },
                 notification: {
                     title: `${req.query.talentDisplayName} hung up`,
