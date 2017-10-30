@@ -169,7 +169,7 @@ module.exports = function(exports) {
             };
             var options = {
                 priority: "high",
-                timeToLive: 5  // 5 seconds
+                timeToLive: 30  // seconds
             };
 
             return admin.messaging().sendToDevice( token, payload, options)
@@ -214,7 +214,7 @@ module.exports = function(exports) {
 
             var options = {
                 priority: "high",
-                timeToLive: 3  // 3 seconds
+                timeToLive: 30  // seconds
             };
 
             return admin.messaging().sendToDevice( token, payload, options)      
