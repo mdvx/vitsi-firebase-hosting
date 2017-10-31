@@ -161,11 +161,11 @@ module.exports = function(exports) {
                     talentId: req.query.talentId,
                     talentDisplayName: req.query.talentDisplayName,
                 },
-                notification: {
-                    title: `${req.query.talentDisplayName} is calling now...`,
-                    body: "for your pledged Visit",
-                    tag: req.query.talentId,   // on android, replaces existing notifications from this talent
-                }
+                // notification: {
+                //     title: `${req.query.talentDisplayName} is calling now...`,
+                //     body: "for your pledged Visit",
+                //     tag: req.query.talentId,   // on android, replaces existing notifications from this talent
+                // }
             };
             var options = {
                 priority: "high",
@@ -205,11 +205,11 @@ module.exports = function(exports) {
                     // talentId: req.query.talentId,
                     // talentDisplayName: req.query.talentDisplayName
                 },
-                notification: {
-                    title: `${req.query.talentDisplayName} hung up`,
-                    body: "for your pledged Visit",
-                    tag: req.query.talentId,    // on android, replaces existing notifications from this talent
-                }
+                // notification: {
+                //     title: `${req.query.talentDisplayName} hung up`,
+                //     body: "for your pledged Visit",
+                //     tag: req.query.talentId,    // on android, replaces existing notifications from this talent
+                // }
             };
 
             var options = {
