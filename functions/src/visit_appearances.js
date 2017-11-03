@@ -166,7 +166,8 @@ module.exports = function(exports) {
                 //     body: "for your pledged Visit",
                 //     tag: req.query.talentId,   // on android, replaces existing notifications from this talent
                 // }
-            };
+            };            
+
             var options = {
                 priority: "high",
                 timeToLive: 30  // seconds
@@ -182,6 +183,7 @@ module.exports = function(exports) {
                     res.status(err.code || 500).send(err.message);
                 });
         }).catch(function(err) {
+            console.error("Error querying visitor:", err.message);
             res.status(err.code || 500).send(err.message);
         });
     });
@@ -227,6 +229,7 @@ module.exports = function(exports) {
                     res.status(err.code || 500).send(err.message);
                 });
         }).catch(function(err) {
+            console.error("Error querying visitor:", err.message);
             res.status(err.code || 500).send(err.message);
         });
     });
