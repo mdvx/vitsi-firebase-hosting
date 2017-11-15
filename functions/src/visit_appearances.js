@@ -52,6 +52,75 @@ module.exports = function(exports) {
         });
     });
 
+    /**
+     * request params
+     *   pledgeId
+     *   talentId
+     *   userId
+     *   visitorName
+     *   visitorImageUrl
+     *   appearanceId  (optional)
+     */
+    exports.createPledge = functions.https.onRequest((req, res) => {
+        const visitorUserId = req.query.userId;
+        const pledgeId = req.query.pledgeId;
+        const talentId = req.query.talentId;
+
+        const talentPledgeRef = admin.database().ref(`/pledges/talent/${talentId}/visitors/${visitorUserId}/${pledgeId}`); 
+        
+        if (req.query.appearanceId) {
+            var appearanceId = req.query.appearanceId;
+            var pledge = {
+                id: pledgeId,
+                created: admin.database.ServerValue.TIMESTAMP,
+                appearanceId: req.query.appearanceId,
+                visitorUserId: visitorUserId,
+                visitorName: req.query.visitorName,
+                visitorImageUrl: req.query.visitorImageUrl,
+                talentId: talentId,
+                talentDisplayName: req.query.talentName,
+                talentImageUrl: req.query.talentImageUrl
+            };
+            
+            const appearancePledgeRef = admin.database().ref(`/appearances/master/${appearanceId}/pledges/${pledgeId}`); 
+
+            appearancePledgeRef.set(pledge);
+            talentPledgeRef.set(pledge);
+            
+            return res.status(200).send(pledge);
+        
+        } else {
+            const qTalent = admin.database().ref(`/talent/${talentId}`); 
+            
+            return qTalent.once('value').then(function(snap) {
+                var talent = snap.val();
+                
+                var pledge = {
+                    id: pledgeId,
+                    created: admin.database.ServerValue.TIMESTAMP,
+                    appearanceId: talent.nextAppearanceId,
+                    visitorUserId: visitorUserId,
+                    visitorName: req.query.visitorName,
+                    visitorImageUrl: req.query.visitorImageUrl,
+                    talentId: talentId,
+                    talentDisplayName: talent.name,
+                    talentImageUrl: talent.imageUrl
+                };
+    
+                if (talent.nextAppearanceId) {
+                    const appearancePledgeRef = admin.database().ref(`/appearances/master/${talent.nextAppearanceId}/pledges/${pledgeId}`); 
+                    appearancePledgeRef.set(pledge);
+                }
+                talentPledgeRef.set(pledge);
+                
+                res.status(200).send(pledge);
+    
+            }).catch(function(err) {
+                res.status(err.code || 500).send(err.message);
+            });
+        }
+    });
+
 // exports.onVisitCreate = functions.database.ref('/appearances/{appearanceId}/visits/{visitId}').onWrite(event => {
 //   const visitSnap = event.data.current;
 //   const visitData = visitSnap.val();
