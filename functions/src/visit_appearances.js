@@ -36,18 +36,19 @@ module.exports = function(exports) {
     exports.createAppearanceSession = functions.https.onRequest((req, res) => {
         const appearanceId = req.query.appearanceId;
         //console.log("appearanceId:", appearanceId);
-        const query = admin.database().ref(`/appearances/live/${appearanceId}`); 
+        const qAppearance = admin.database().ref(`/appearances/live/${appearanceId}`); 
 
-        return query.once('value').then(function(snap) {
+        return qAppearance.once('value').then(function(snap) {
             var appearance = snap.val();
 
             //console.log('appearance: ' + appearance);
             return wrap_tokbox.createTokboxSession(snap, function(tokbox) {
-                query.child('tokbox').set(tokbox);
+                qAppearance.child('tokbox').set(tokbox);
                 
                 res.status(200).send(tokbox);
             });
         }).catch(function(err) {
+            console.error(err.message);
             res.status(err.code || 500).send(err.message);
         });
     });
