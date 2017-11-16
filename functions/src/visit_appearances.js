@@ -35,7 +35,11 @@ module.exports = function(exports) {
    */
     exports.createAppearanceSession = functions.https.onRequest((req, res) => {
         const appearanceId = req.query.appearanceId;
-        //console.log("appearanceId:", appearanceId);
+        if (appearanceId == null) {
+            res.status(500).send("appearanceId null");
+            return;
+        }
+        console.log("appearanceId:", appearanceId);
         const qAppearance = admin.database().ref(`/appearances/live/${appearanceId}`); 
 
         return qAppearance.once('value').then(function(snap) {
@@ -117,6 +121,7 @@ module.exports = function(exports) {
                 res.status(200).send(pledge);
     
             }).catch(function(err) {
+                console.error(err.message);
                 res.status(err.code || 500).send(err.message);
             });
         }
@@ -255,7 +260,7 @@ module.exports = function(exports) {
                     res.status(err.code || 500).send(err.message);
                 });
         }).catch(function(err) {
-            console.error("Error querying visitor:", err.message);
+            console.error(err.message);
             res.status(err.code || 500).send(err.message);
         });
     });
@@ -301,7 +306,7 @@ module.exports = function(exports) {
                     res.status(err.code || 500).send(err.message);
                 });
         }).catch(function(err) {
-            console.error("Error querying visitor:", err.message);
+            console.error(err.message);
             res.status(err.code || 500).send(err.message);
         });
     });
