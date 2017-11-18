@@ -1,7 +1,7 @@
 const functions = require('firebase-functions');
 const admin = require('firebase-admin');
-const notifications = require('./visit_notifications');
-const wrap_tokbox = require('./visit_tokbox');
+const notifications = require('./vitsi_notifications');
+const wrap_tokbox = require('./vitsi_tokbox');
 
 module.exports = function(exports) {
 //   exports.onAppearanceCreate = functions.database.ref('/appearances/{appearanceId}').onCreate(event => {
