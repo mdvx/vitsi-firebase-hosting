@@ -1,6 +1,6 @@
 const functions = require('firebase-functions');
 const admin = require('firebase-admin');
-const wrap_tokbox = require('./visit_tokbox');
+const wrap_tokbox = require('./vitsi_tokbox');
 
 module.exports = function(exports) {
     /**

@@ -18,7 +18,7 @@ module.exports = function(exports) {
       // Saves the new welcome message into the database
       // which then displays it in the FriendlyChat clients.
       return admin.database().ref('messages').push({
-        name: 'Visit',
+        name: 'Vitsi',
         photoUrl: '/images/firebase-logo.png', // Firebase logo
         text: `${fullName} signed in for the first time! Welcome!` // Using back-ticks.
       });
