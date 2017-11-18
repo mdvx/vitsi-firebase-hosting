@@ -17,7 +17,7 @@ module.exports = function(exports) {
             res.status(500).send("missing params");
             return;
         }
-        console.log("talentId:", appearanceId);
+        // console.log("talentId:", talentId);
         var ref = admin.database().ref(`/talent/${talentId}/likes`); 
         ref.transaction(function(currentLikes) {
             return (currentLikes || 0) + 1;
