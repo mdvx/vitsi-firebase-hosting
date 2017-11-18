@@ -30,7 +30,7 @@ module.exports = function(exports) {
      *   talentId
      *   userId
      */
-    exports.favTalent = functions.https.onRequest((req, res) => {
+    exports.favoriteTalent = functions.https.onRequest((req, res) => {
         const talentId = req.query.talentId;
         const userId = req.query.userId;
         if (talentId == null || userId == null) {
@@ -39,28 +39,13 @@ module.exports = function(exports) {
             return;
         }
         var ref = admin.database().ref(`/users/${userId}/favorites/${talentId}`); 
-        ref.transaction(function(currentLikes) {
+        ref.transaction(function(current) {
             return true;
         });
         
         res.status(200).send("OK");
     });
-    exports.favTalent = functions.https.onRequest((req, res) => {
-        const talentId = req.query.talentId;
-        const userId = req.query.userId;
-        if (talentId == null || userId == null) {
-            log.error(req);
-            res.status(500).send("missing params");
-            return;
-        }
-        var ref = admin.database().ref(`/users/${userId}/favorites/${talentId}`); 
-        ref.transaction(function(currentLikes) {
-            return true;
-        });
-        
-        res.status(200).send("OK");
-    });
-    exports.unFavTalent = functions.https.onRequest((req, res) => {
+    exports.unFavoriteTalent = functions.https.onRequest((req, res) => {
         const talentId = req.query.talentId;
         const userId = req.query.userId;
         if (talentId == null || userId == null) {
