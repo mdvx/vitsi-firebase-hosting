@@ -21,9 +21,12 @@ module.exports = function(exports) {
         var ref = admin.database().ref(`/talent/${talentId}/likes`); 
         ref.transaction(function(currentLikes) {
             return (currentLikes || 0) + 1;
+        }).then(function() {
+            res.status(200).send("OK");
+        }).catch(function(err) {
+            console.error(err.message);
+            res.status(err.code || 500).send(err.message);
         });
-        
-        res.status(200).send("OK");
     });
     /**
      * request params
@@ -41,9 +44,12 @@ module.exports = function(exports) {
         var ref = admin.database().ref(`/users/${userId}/favorites/${talentId}`); 
         ref.transaction(function(current) {
             return true;
+        }).then(function() {
+            res.status(200).send("OK");
+        }).catch(function(err) {
+            console.error(err.message);
+            res.status(err.code || 500).send(err.message);
         });
-        
-        res.status(200).send("OK");
     });
     exports.unFavoriteTalent = functions.https.onRequest((req, res) => {
         const talentId = req.query.talentId;
@@ -54,8 +60,12 @@ module.exports = function(exports) {
             return;
         }
         var ref = admin.database().ref(`/users/${userId}/favorites/${talentId}`); 
-        ref.remove();
-        
-        res.status(200).send("OK");
+        ref.remove()
+        .then(function() {
+            res.status(200).send("OK");
+        }).catch(function(err) {
+            console.error(err.message);
+            res.status(err.code || 500).send(err.message);
+        });;
     });
 }
