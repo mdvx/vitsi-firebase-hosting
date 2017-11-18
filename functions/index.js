@@ -2,9 +2,10 @@ const functions = require('firebase-functions');
 const admin = require('firebase-admin');
 admin.initializeApp(functions.config().firebase);
 
-require('./src/visit_appearances.js')(exports);
-require('./src/visit_messenger.js')(exports);
 require('./src/tokbox_monitoring.js')(exports);
+require('./src/vitsi_appearances.js')(exports);
+require('./src/vitsi_messenger.js')(exports);
+require('./src/vitsi_likes.js')(exports);
 
 
 //exports.onCreateUser = functions.auth.user().onCreate(messengerModule.addWelcomeMessages);
