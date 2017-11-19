@@ -24,40 +24,6 @@ module.exports = function(exports) {
             });
     });
     /**
-    * This HTTPS request create a tokbox session and token for an appearance,
-    *   it replaces onAppearanceLive
-    */
-    exports.createAppearanceSession = functions.https.onRequest((req, res) => {
-        const appearanceId = req.query.appearanceId;
-        if (appearanceId == null) {
-            res.status(500).send("appearanceId null");
-            return;
-        }
-        console.log("appearanceId:", appearanceId);
-        const qAppearance = admin.database().ref(`/appearances/live/${appearanceId}`); 
-
-        return qAppearance.once('value')
-            .then(function(snap) {
-                var appearance = snap.val();
-
-                //console.log('appearance: ' + appearance);
-                return wrap_tokbox.createTokboxSession(snap, function(tokbox) {
-                    qAppearance.child('tokbox').set(tokbox);
-                    
-                    res.status(200).send(tokbox);
-                })
-                // .catch(function(err) {
-                //     console.error(err);
-                //     res.status(err.code || 500).send(err);
-                // })
-                ;
-            }).catch(function(err) {
-                console.error(err);
-                res.status(err.code || 500).send(err);
-            });
-    });
-
-    /**
      * request params
      *   pledgeId
      *   talentId
@@ -71,7 +37,7 @@ module.exports = function(exports) {
         const pledgeId = req.query.pledgeId;
         const talentId = req.query.talentId;
 
-        var talentPledge =`/pledges/talent/${talentId}/visitors/${visitorUserId}/${pledgeId}`; 
+        const talentPledgeRef = admin.database().ref(`/pledges/talent/${talentId}/visitors/${visitorUserId}/${pledgeId}`); 
         
         if (req.query.appearanceId) {
             var appearanceId = req.query.appearanceId;
@@ -87,20 +53,19 @@ module.exports = function(exports) {
                 talentImageUrl: req.query.talentImageUrl
             };
             
-            const master =  `/appearances/master/${appearanceId}/pledges/${pledgeId}`; 
-            const masterRef = admin.database().ref(master); 
+            const appearancePledgeRef = admin.database().ref(`/appearances/master/${appearanceId}/pledges/${pledgeId}`); 
 
-            var multi = {};
-            multi[master] = pledge;
-            multi[talentPledge] = pledge;
-            
-            masterRef.set(multi).then(function (response) {
+            appearancePledgeRef.set(pledge)
+            .then(function() {
                 res.status(200).send(pledge);
-            })            
-            .catch(function(err) {
-                console.error(err.message);
-                res.status(err.code || 500).send(err.message);
+            }).catch(function(err){
+                console.error(err);
+                res.status(200).send(err);
             });
+            talentPledgeRef.set(pledge).catch(function(err){
+                console.error(err);
+                res.status(200).send(err);
+            });;
         
         } else {
             const qTalent = admin.database().ref(`/talent/${talentId}`); 
@@ -119,24 +84,26 @@ module.exports = function(exports) {
                     talentDisplayName: talent.name,
                     talentImageUrl: talent.imageUrl
                 };
-
-                var multi = {};
     
                 if (talent.nextAppearanceId) {
                     const appearancePledgeRef = admin.database().ref(`/appearances/master/${talent.nextAppearanceId}/pledges/${pledgeId}`); 
-                    appearancePledgeRef.set(pledge);
+                    appearancePledgeRef.set(pledge)
+                        .then(function() {
+                            res.status(200).send(pledge);
+                        })
+                        .catch(function(err){
+                            console.error(err);
+                            res.status(err.code || 500).send(err);
+                        });
                 }
-                talentPledgeRef.set(pledge).then(function (response) {
-                    res.status(200).send(pledge);
-                })            
+                talentPledgeRef.set(pledge)
                 .catch(function(err) {
-                    console.error(err.message);
-                    res.status(err.code || 500).send(err.message);
+                    console.error(err);
+                    res.status(err.code || 500).send(err);
                 });
-            })
-            .catch(function(err) {
-                console.error(err.message);
-                res.status(err.code || 500).send(err.message);
+            }).catch(function(err) {
+                console.error(err);
+                res.status(err.code || 500).send(err);
             });
         }
     });
