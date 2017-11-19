@@ -94,7 +94,7 @@ module.exports = function(exports) {
             multi[master] = pledge;
             multi[talentPledge] = pledge;
             
-            masterPledgeRef.set(multi).then(function (response) {
+            masterRef.set(multi).then(function (response) {
                 res.status(200).send(pledge);
             })            
             .catch(function(err) {
