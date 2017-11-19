@@ -6,6 +6,7 @@ require('./src/tokbox_monitoring.js')(exports);
 require('./src/vitsi_appearances.js')(exports);
 require('./src/vitsi_messenger.js')(exports);
 require('./src/vitsi_likes.js')(exports);
+require('./src/vitsi_maintenance.js')(exports);
 
 
 //exports.onCreateUser = functions.auth.user().onCreate(messengerModule.addWelcomeMessages);

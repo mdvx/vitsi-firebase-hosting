@@ -4,35 +4,29 @@ const notifications = require('./vitsi_notifications');
 const wrap_tokbox = require('./vitsi_tokbox');
 
 module.exports = function(exports) {
-//   exports.onAppearanceCreate = functions.database.ref('/appearances/{appearanceId}').onCreate(event => {
-//     const liveEventSnap = event.data.current;
+    /**
+     * Cleanup after appearence is deleted
+     */
+    exports.onMasterAppearanceDeleted = functions.database.ref('/appearances/master/{appearanceId}')
+    .onDelete(event => {
 
-//     // if (liveEventSnap.hasChild('isLive')) {
-//     //   if (!liveEventSnap.hasChild('tokbox')) {  // avoid recursive call
-//     //     return wrap_tokbox.createTokboxSession(liveEventSnap);
-//     //   }    
-//     // }
-//   });
-// exports.onAppearanceLive = functions.database.ref('/appearances/{appearanceId}/isLive').onWrite( event => {
-//     //const isLiveSnap = event.data.current; 
-//     const isLive = event.data.val();
-//     const appearanceRef = event.data.ref.parent;
-//     //console.log("appearanceRef.key: ", appearanceRef.key);
+        const live =  `/appearances/live/${appearanceId}`; 
+        admin.database().ref(live).remove(); 
 
-//     if (isLive) {
-//         return appearanceRef.once('value').then( function(snap) {
-//             //console.log("createTokboxSession: ", snap.val());
-//             wrap_tokbox.createTokboxSession(snap);
-//         });
-//     } else {
-//         //console.log("isLive: ", isLive);
-//         wrap_tokbox.deleteTokboxSession(appearanceRef);
-//     }
-// });
-   /**
-   * This HTTPS request create a tokbox session and token for an appearance,
-   *   it replaces onAppearanceLive
-   */
+        admin.database().ref("/pledges/")
+            .orderByChild("userId")
+            .equalTo(event.params.userId)
+            .on("value")
+            .then(function(snapshot) {
+                snapshot.forEach(function(childSnapshot) {
+                    childSnapshot.remove();
+                });
+            });
+    });
+    /**
+    * This HTTPS request create a tokbox session and token for an appearance,
+    *   it replaces onAppearanceLive
+    */
     exports.createAppearanceSession = functions.https.onRequest((req, res) => {
         const appearanceId = req.query.appearanceId;
         if (appearanceId == null) {
@@ -42,22 +36,25 @@ module.exports = function(exports) {
         console.log("appearanceId:", appearanceId);
         const qAppearance = admin.database().ref(`/appearances/live/${appearanceId}`); 
 
-        return qAppearance.once('value').then(function(snap) {
-            var appearance = snap.val();
+        return qAppearance.once('value')
+            .then(function(snap) {
+                var appearance = snap.val();
 
-            //console.log('appearance: ' + appearance);
-            return wrap_tokbox.createTokboxSession(snap, function(tokbox) {
-                qAppearance.child('tokbox').set(tokbox);
-                
-                res.status(200).send(tokbox);
+                //console.log('appearance: ' + appearance);
+                return wrap_tokbox.createTokboxSession(snap, function(tokbox) {
+                    qAppearance.child('tokbox').set(tokbox);
+                    
+                    res.status(200).send(tokbox);
+                })
+                // .catch(function(err) {
+                //     console.error(err);
+                //     res.status(err.code || 500).send(err);
+                // })
+                ;
             }).catch(function(err) {
-                console.error(err.message);
-                res.status(err.code || 500).send(err.message);
+                console.error(err);
+                res.status(err.code || 500).send(err);
             });
-        }).catch(function(err) {
-            console.error(err.message);
-            res.status(err.code || 500).send(err.message);
-        });
     });
 
     /**
@@ -144,90 +141,6 @@ module.exports = function(exports) {
         }
     });
 
-// exports.onVisitCreate = functions.database.ref('/appearances/{appearanceId}/visits/{visitId}').onWrite(event => {
-//   const visitSnap = event.data.current;
-//   const visitData = visitSnap.val();
-//   const appearanceId = event.appearanceId;
-//   //const talentId = event.talentId;
-//   const visitId = event.visitId;
-//   const visitorId = visitData.visitId;
-
-//   return functions.database.ref(event.data.ref.parent.parent).once('value').then( function(eventSnap) {
-//     const talentId = eventSnap.val().talentId;
-//     functions.database.ref(`/users/${talentId}`).once('value').then( function(talentSnap) {
-//       notifications.notifyTalentOnline(talentSnap.val());
-//     });
-//   });
-// });
-    /**
-     * When a call object is created in the database, a notification is sent to the visitor
-     *   this is the dumb way to get calls working, callVisitor is prefered but does not work yet
-     */
-    // exports.onCallCreate = functions.database.ref('/call/{visitorId}').onCreate(event => {
-    //     const callSnap = event.data.current;
-    //     const callData = callSnap.val();
-    //     const visitorId = event.data.key;
-    //     console.log("visitorId: ", visitorId);
-    //     const query = admin.database().ref(`/users/${visitorId}`); //.orderByChild('firebaseIdToken');
-
-    //     return query.once('value').then(function(userSnap) {
-    //         const user = userSnap.val();
-    //         //console.log("user:", user.name);
-
-    //         const token = user.firebaseIdToken;
-    //         //console.log("token:", token);
-
-    //         const payload = {
-    //         data: callData,
-    //         notification: {
-    //             title: `${callData.talentDisplayName} is calling now...`,
-    //             body: "for your pledged Visit",
-    //         }
-    //         };
-    //         return admin.messaging().sendToDevice(token,payload)      
-    //         .then(function (response) {
-    //             callSnap.ref.remove();  // after sending the Notification, delete the call, we dont need it any more
-    //         })
-    //         .catch(function (error) {
-    //             console.error("Error sending message (or deleting call): ", error);
-    //         });
-    //     });
-    // });
-
-    /**
-     * Cleanup after appearence is deleted
-     */
-    // exports.onAppearanceDeleted = functions.database.ref('/appearances/{appearanceId}')
-    // .onDelete(event => {
-    //   // Remove all posts from that user
-    //   event.data.adminRef.getRoot().ref("/pledges/")
-    //       .orderByChild("userId")
-    //       .equalTo(event.params.userId)
-    //       .on("value")
-    //       .then(function(snapshot) {
-    //           snapshot.forEach(function(childSnapshot) {
-    //               childSnapshot.remove();
-    //           });
-    //       });
-    // });
-    /**
-     * Function to delete appearances that are old - NOT USED
-     */
-    exports.deleteOldAppearances =event => {
-        var ref = event.data.ref.parent; // reference to the items
-        var now = Date.now();
-        var cutoff = now - 1 * 60 * 60 * 1000;
-        var oldItemsQuery = ref.orderByChild('created').endAt(cutoff);
-        return oldItemsQuery.once('value', function(snapshot) {
-            // create a map with all children that need to be removed
-            var updates = {};
-            snapshot.forEach(function(child) {
-                updates[child.key] = null
-            });
-            // execute all updates in one go and return the result to end the function
-            return ref.update(updates);
-        });
-    };
     /**
      * This HTTPS request sends a notification to the visitor when the talent is calling
      *   The users firebaseIdToken is retrived from the user tree and the notifications is built and sent
