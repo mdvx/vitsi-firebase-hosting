@@ -45,10 +45,6 @@ module.exports = function(exports) {
                     qAppearance.child('tokbox').set(tokbox);
                     
                     res.status(200).send(tokbox);
-                })
-                .catch(function(err) {
-                    console.error(err);
-                    res.status(err.code || 500).send(err);
                 });
             }).catch(function(err) {
                 console.error(err);
