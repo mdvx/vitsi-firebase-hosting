@@ -7,20 +7,52 @@ module.exports = function(exports) {
     /**
      * Cleanup after appearence is deleted
      */
-    exports.onMasterAppearanceDeleted = functions.database.ref('/appearances/master/{appearanceId}')
-    .onDelete(event => {
+    // exports.onMasterAppearanceDeleted = functions.database.ref('/appearances/master/{appearanceId}')
+    // .onDelete(event => {
 
-        const live =  `/appearances/live/${appearanceId}`; 
-        admin.database().ref(live).remove(); 
+    //     const live =  `/appearances/live/${appearanceId}`; 
+    //     admin.database().ref(live).remove(); 
 
-        admin.database().ref("/pledges/")
-            .orderByChild("userId")
-            .equalTo(event.params.userId)
-            .on("value")
-            .then(function(snapshot) {
-                snapshot.forEach(function(childSnapshot) {
-                    childSnapshot.remove();
+    //     admin.database().ref("/pledges/")
+    //         .orderByChild("userId")
+    //         .equalTo(event.params.userId)
+    //         .on("value")
+    //         .then(function(snapshot) {
+    //             snapshot.forEach(function(childSnapshot) {
+    //                 childSnapshot.remove();
+    //             });
+    //         });
+    // });
+        /**
+    * This HTTPS request create a tokbox session and token for an appearance,
+    *   it replaces onAppearanceLive
+    */
+    exports.createAppearanceSession = functions.https.onRequest((req, res) => {
+        const appearanceId = req.query.appearanceId;
+        if (appearanceId == null) {
+            res.status(500).send("appearanceId null");
+            return;
+        }
+        console.log("appearanceId:", appearanceId);
+        const qAppearance = admin.database().ref(`/appearances/live/${appearanceId}`); 
+
+        return qAppearance.once('value')
+            .then(function(snap) {
+                var appearance = snap.val();
+
+                //console.log('appearance: ' + appearance);
+                return wrap_tokbox.createTokboxSession(snap, function(tokbox) {
+                    qAppearance.child('tokbox').set(tokbox);
+                    
+                    res.status(200).send(tokbox);
+                })
+                .catch(function(err) {
+                    console.error(err);
+                    res.status(err.code || 500).send(err);
                 });
+            }).catch(function(err) {
+                console.error(err);
+                res.status(err.code || 500).send(err);
             });
     });
     /**
