@@ -12,7 +12,7 @@ var OpenTok = require('opentok'),
 exports.createTokboxSession = (appearanceSnap, callback) => {
     const appearance = appearanceSnap.val();
     if (appearance == null) {
-       console.err("createTokboxSession appearance is null");  
+       console.error("createTokboxSession appearance is null");  
        return;
     }
 
