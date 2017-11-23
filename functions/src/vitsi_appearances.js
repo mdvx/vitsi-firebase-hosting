@@ -61,35 +61,37 @@ module.exports = function(exports) {
      *   appearanceId  (optional)
      */
     exports.createPledge = functions.https.onRequest((req, res) => {
-        const visitorUserId = req.query.userId;
+        const userId = req.query.userId;
         const pledgeId = req.query.pledgeId;
         const talentId = req.query.talentId;
-
-        const talentPledgeRef = admin.database().ref(`/pledges/talent/${talentId}/visitors/${visitorUserId}/${pledgeId}`); 
+        var appearanceId = req.query.appearanceId;
         
-        if (req.query.appearanceId) {
-            var appearanceId = req.query.appearanceId;
+        const talentPledgeRef = admin.database().ref(`/pledges/talent/${talentId}/visitors/${userId}/${pledgeId}`); 
+        
+        if (appearanceId) {
+            const appearancePledgeRef = admin.database().ref(`/appearances/master/${appearanceId}/pledges/${pledgeId}`); 
+
             var pledge = {
                 id: pledgeId,
                 created: admin.database.ServerValue.TIMESTAMP,
-                appearanceId: req.query.appearanceId,
-                visitorUserId: visitorUserId,
-                visitorName: req.query.visitorName,
-                visitorImageUrl: req.query.visitorImageUrl,
                 talentId: talentId,
-                talentDisplayName: req.query.talentName,
-                talentImageUrl: req.query.talentImageUrl
+                appearanceId: appearanceId,
+                visitorUserId: userId,
+                visitorName: req.query.visitorName,
+                visitorImageUrl: req.query.visitorImageUrl
+                // talentId: talentId,
+                // talentDisplayName: req.query.talentName,
+                // talentImageUrl: req.query.talentImageUrl
             };
-            
-            const appearancePledgeRef = admin.database().ref(`/appearances/master/${appearanceId}/pledges/${pledgeId}`); 
 
             appearancePledgeRef.set(pledge)
             .then(function() {
                 res.status(200).send(pledge);
             }).catch(function(err){
                 console.error(err);
-                res.status(200).send(err);
+                res.status(err.code || 500).send(err);
             });
+
             talentPledgeRef.set(pledge).catch(function(err){
                 console.error(err);
                 res.status(200).send(err);
@@ -101,20 +103,22 @@ module.exports = function(exports) {
             return qTalent.once('value').then(function(snap) {
                 var talent = snap.val();
                 
+                appearanceId = talent.nextAppearanceId;
+
                 var pledge = {
                     id: pledgeId,
                     created: admin.database.ServerValue.TIMESTAMP,
-                    appearanceId: talent.nextAppearanceId,
-                    visitorUserId: visitorUserId,
-                    visitorName: req.query.visitorName,
-                    visitorImageUrl: req.query.visitorImageUrl,
+                    appearanceId: appearanceId,
                     talentId: talentId,
-                    talentDisplayName: talent.name,
-                    talentImageUrl: talent.imageUrl
+                    visitorUserId: userId,
+                    visitorName: req.query.visitorName,
+                    visitorImageUrl: req.query.visitorImageUrl
+                    // talentDisplayName: talent.name,
+                    // talentImageUrl: talent.imageUrl
                 };
     
                 if (talent.nextAppearanceId) {
-                    const appearancePledgeRef = admin.database().ref(`/appearances/master/${talent.nextAppearanceId}/pledges/${pledgeId}`); 
+                    const appearancePledgeRef = admin.database().ref(`/appearances/master/${appearanceId}/pledges/${pledgeId}`); 
                     appearancePledgeRef.set(pledge)
                         .then(function() {
                             res.status(200).send(pledge);
