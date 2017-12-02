@@ -165,6 +165,7 @@ module.exports = function(exports) {
      * This HTTPS request sends a notification to the visitor when the talent is calling
      *   The users firebaseIdToken is retrived from the user tree and the notifications is built and sent
      * This is NONE-Functional so callCreate is used instead - these needs to be moved to XMPP
+     * @returns error object or message objevt back to talent persenter
      */
     exports.callVisitor = functions.https.onRequest((req, res) => {
         const visitorId = req.query.userId;
@@ -207,11 +208,11 @@ module.exports = function(exports) {
                 })
                 .catch(function (err) {
                     console.error("Error sending message:", err);
-                    res.status(err.code || 500).send(err.message);
+                    res.status(err.code || 500).send(err);
                 });
         }).catch(function(err) {
             console.error(err.message);
-            res.status(err.code || 500).send(err.message);
+            res.status(err.code || 500).send(err);
         });
     });
     exports.endCallVisitor = functions.https.onRequest((req, res) => {
@@ -253,11 +254,11 @@ module.exports = function(exports) {
                 })
                 .catch(function (err) {
                     console.error("Error sending message:", err);
-                    res.status(err.code || 500).send(err.message);
+                    res.status(err.code || 500).send(err);
                 });
         }).catch(function(err) {
             console.error(err.message);
-            res.status(err.code || 500).send(err.message);
+            res.status(err.code || 500).send(err);
         });
     });
 }
