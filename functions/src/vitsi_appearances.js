@@ -169,7 +169,7 @@ module.exports = function(exports) {
      */
     exports.callVisitor = functions.https.onRequest((req, res) => {
         const visitorId = req.query.userId;
-        // console.log("visitorId:", req.query);
+        const ttl = (req.query.ttl || 30)/1000;
         const query = admin.database().ref(`/users/${visitorId}`); //.orderByChild('firebaseIdToken');
 
         return query.once('value').then(function(userSnap) {
@@ -198,7 +198,7 @@ module.exports = function(exports) {
 
             var options = {
                 priority: "high",
-                timeToLive: 30  // seconds
+                timeToLive: ttl  // seconds
             };
 
             return admin.messaging().sendToDevice( token, payload, options)
@@ -217,7 +217,7 @@ module.exports = function(exports) {
     });
     exports.endCallVisitor = functions.https.onRequest((req, res) => {
         const visitorId = req.query.userId;
-        // console.log("visitorId:", req.query);
+        const ttl = (req.query.ttl || 30)/1000;
         const query = admin.database().ref(`/users/${visitorId}`); //.orderByChild('firebaseIdToken');
 
         return query.once('value').then(function(userSnap) {
@@ -244,7 +244,7 @@ module.exports = function(exports) {
 
             var options = {
                 priority: "high",
-                timeToLive: 30  // seconds
+                timeToLive: ttl  // seconds
             };
 
             return admin.messaging().sendToDevice( token, payload, options)      
