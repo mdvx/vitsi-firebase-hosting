@@ -42,13 +42,11 @@ module.exports = function(exports) {
             return;
         }
         var ref = admin.database().ref(`/users/${userId}/favorites/${talentId}`); 
-        ref.transaction(function(current) {
-            return true;
-        }).then(function() {
+        ref.set(true, function(current) {
             res.status(200).send("OK");
         }).catch(function(err) {
-            console.error(err.message);
-            res.status(err.code || 500).send(err.message);
+            console.error(err);
+            res.status(err.code || 500).send(err);
         });
     });
     exports.unFavoriteTalent = functions.https.onRequest((req, res) => {
@@ -64,8 +62,8 @@ module.exports = function(exports) {
         .then(function() {
             res.status(200).send("OK");
         }).catch(function(err) {
-            console.error(err.message);
-            res.status(err.code || 500).send(err.message);
+            console.error(err);
+            res.status(err.code || 500).send(err);
         });;
     });
 }
