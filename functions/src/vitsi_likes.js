@@ -38,15 +38,14 @@ module.exports = function(exports) {
         const userId = req.query.userId;
         if (talentId == null || userId == null) {
             log.error(req);
-            res.status(500).send("missing params");
-            return;
+            return res.status(500).send("missing params");
         }
         var ref = admin.database().ref(`/users/${userId}/favorites/${talentId}`); 
         ref.set(true, function(current) {
-            res.status(200).send("OK");
+            return res.status(200).send("OK");
         }).catch(function(err) {
             console.error(err);
-            res.status(err.code || 500).send(err);
+            return res.status(err.code || 500).send(err);
         });
     });
     exports.unFavoriteTalent = functions.https.onRequest((req, res) => {
@@ -54,16 +53,15 @@ module.exports = function(exports) {
         const userId = req.query.userId;
         if (talentId == null || userId == null) {
             log.error(req);
-            res.status(500).send("missing params");
-            return;
+            return res.status(500).send("missing params");
         }
         var ref = admin.database().ref(`/users/${userId}/favorites/${talentId}`); 
         ref.remove()
         .then(function() {
-            res.status(200).send("OK");
+            return res.status(200).send("OK");
         }).catch(function(err) {
             console.error(err);
-            res.status(err.code || 500).send(err);
+            return res.status(err.code || 500).send(err);
         });;
     });
 }
