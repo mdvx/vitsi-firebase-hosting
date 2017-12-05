@@ -195,7 +195,6 @@ module.exports = function(exports) {
         return query.once('value').then(function(userSnap) {
             const user = userSnap.val();
             const token = user.firebaseIdToken;
-            console.debug("user: "+ user.name+ " token: "+ token);
 
             const payload = {
                 data: { 
@@ -212,16 +211,18 @@ module.exports = function(exports) {
                 //     body: "for your pledged Visit",
                 //     tag: req.query.talentId,   // on android, replaces existing notifications from this talent
                 // }
-            };            
+            };      
+            console.log(payload);
 
             var options = {
                 priority: "high",
                 timeToLive: ttl  // seconds
             };
-
+            console.log(options);
+            
             return admin.messaging().sendToDevice( token, payload, options)
                 .then(function (response) {
-                    //console.log("Successfully sent message:", response);
+                    console.log("Successfully sent message:", response);
                     res.status(200).send(response);
                 })
                 .catch(function (err) {
@@ -240,10 +241,7 @@ module.exports = function(exports) {
 
         return query.once('value').then(function(userSnap) {
             const user = userSnap.val();
-            // console.log("user:", user.name);
-
             const token = user.firebaseIdToken;
-            //console.log("token:", token);
 
             const payload = {
                 data: { 
@@ -259,15 +257,17 @@ module.exports = function(exports) {
                 //     tag: req.query.talentId,    // on android, replaces existing notifications from this talent
                 // }
             };
-
+            console.log(payload);
+            
             var options = {
                 priority: "high",
                 timeToLive: ttl  // seconds
             };
-
+            console.log(options);
+            
             return admin.messaging().sendToDevice( token, payload, options)      
                 .then(function (response) {
-                    //console.log("Successfully sent message:", response);
+                    console.log("Successfully sent message:", response);
                     res.status(200).send(response);
                 })
                 .catch(function (err) {
