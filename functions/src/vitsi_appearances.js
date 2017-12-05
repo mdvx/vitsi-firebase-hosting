@@ -195,7 +195,7 @@ module.exports = function(exports) {
         return query.once('value').then(function(userSnap) {
             const user = userSnap.val();
             const token = user.firebaseIdToken;
-            console.debug("user: ", user.name, " token: ", token);
+            console.debug("user: "+ user.name+ " token: "+ token);
 
             const payload = {
                 data: { 
