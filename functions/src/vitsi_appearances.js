@@ -31,7 +31,7 @@ module.exports = function(exports) {
         }
         console.log("appearanceId:", appearanceId);
         const masterAppearanceRef = admin.database().ref(`/appearances/master/${appearanceId}`); 
-        constliveAppearanceRef = admin.database().ref(`/appearances/live/${appearanceId}`); 
+        const liveAppearanceRef = admin.database().ref(`/appearances/live/${appearanceId}`); 
 
         return masterAppearanceRef.once('value')
             .then(function(snap) {
