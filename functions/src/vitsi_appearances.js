@@ -48,26 +48,26 @@ module.exports = function(exports) {
     * This HTTPS request create a tokbox session and token for an appearance,
     *   it replaces onAppearanceLive
     */
-    exports.createAppearanceSession = functions.https.onRequest((req, res) => {
+    exports.createTokboxSession = functions.https.onRequest((req, res) => {
         const appearanceId = req.query.appearanceId;
         if (appearanceId == null) {
             res.status(500).send("appearanceId null");
             return;
         }
         console.log("appearanceId:", appearanceId);
-        const liveAppearanceRef = admin.database().ref(`/appearances/live/${appearanceId}`); 
+        
+        const masterAppearanceRef = admin.database().ref(`/appearances/master/${appearanceId}`);
 
-        return liveAppearanceRef.once('value')
+        return masterAppearanceRef.once('value')
             .then(function(snap) {
-                var liveAppearance = snap.val();
-
-                //console.log('appearance: ' + appearance);
+                var master = snap.val();
                 return wrap_tokbox.createTokboxSession(snap, function(tokbox) {
-                    liveAppearanceRef.child('tokbox').set(tokbox);
-                    
+                    const tokboxRef = admin.database().ref(`/tokbox/${appearanceId}`);
+                    tokboxRef.set(tokbox);
                     res.status(200).send(tokbox);
                 });
-            }).catch(function(err) {
+            })
+            .catch(function(err) {
                 console.error(err);
                 res.status(err.code || 500).send(err);
             });
