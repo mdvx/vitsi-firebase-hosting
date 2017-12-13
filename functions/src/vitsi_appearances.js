@@ -23,27 +23,27 @@ module.exports = function(exports) {
     //             });
     //         });
     // });
-    exports.presentAppearance = functions.https.onRequest((req, res) => {
-        const appearanceId = req.query.appearanceId;
-        if (appearanceId == null) {
-            res.status(500).send("appearanceId null");
-            return;
-        }
-        console.log("appearanceId:", appearanceId);
-        const masterAppearanceRef = admin.database().ref(`/appearances/master/${appearanceId}`); 
-        const liveAppearanceRef = admin.database().ref(`/appearances/live/${appearanceId}`); 
+    // exports.presentAppearance = functions.https.onRequest((req, res) => {
+    //     const appearanceId = req.query.appearanceId;
+    //     if (appearanceId == null) {
+    //         res.status(500).send("appearanceId null");
+    //         return;
+    //     }
+    //     console.log("appearanceId:", appearanceId);
+    //     const masterAppearanceRef = admin.database().ref(`/appearances/master/${appearanceId}`); 
+    //     const liveAppearanceRef = admin.database().ref(`/appearances/live/${appearanceId}`); 
 
-        return masterAppearanceRef.once('value')
-            .then(function(snap) {
-                var masterAppearance = snap.val();
-                liveAppearanceRef.set(masterAppearance);  // copy master appearance to live appearance
-                res.status(200).send(masterAppearance);
+    //     return masterAppearanceRef.once('value')
+    //         .then(function(snap) {
+    //             var masterAppearance = snap.val();
+    //             liveAppearanceRef.set(true);  // copy master appearance to live appearance
+    //             res.status(200).send(masterAppearance);
 
-            }).catch(function(err) {
-                console.error(err);
-                res.status(err.code || 500).send(err);
-            });
-    });
+    //         }).catch(function(err) {
+    //             console.error(err);
+    //             res.status(err.code || 500).send(err);
+    //         });
+    // });
     /**
     * This HTTPS request create a tokbox session and token for an appearance,
     *   it replaces onAppearanceLive
