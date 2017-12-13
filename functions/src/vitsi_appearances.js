@@ -51,6 +51,7 @@ module.exports = function(exports) {
     exports.createTokboxSession = functions.https.onRequest((req, res) => {
         const appearanceId = req.query.appearanceId;
         if (appearanceId == null) {
+            console.error("appearanceId null");
             res.status(500).send("appearanceId null");
             return;
         }
