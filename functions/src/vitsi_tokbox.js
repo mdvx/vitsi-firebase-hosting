@@ -23,11 +23,11 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
 
     return opentok.createSession( sessionOptions, function(err, session) {
         //console.log("createSession session: "+ session.sessionId);  
-        var expires = new Date(new Date().getTime() + (60 * 60 * 1000));  //60 minutes
+        var expires = new Date(new Date().getTime() + (60 * 60 * 1000));  // 60 minutes from now in milliseconds
         var tokenOptions = {
             role: "publisher",
             data: `${appearance.id}`,  // Max 1024 char string
-            expireTime: expires.getTime() / 1000    
+            expireTime: expires.getTime() / 1000  // in seconds
         };
 
         const token = session.generateToken(tokenOptions);
@@ -36,7 +36,7 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
         return jwt.sign( {
             iss: apiKey, 
             iat: Math.floor(Date.now() / 1000) - 30,    // 30 second wiggle time
-            exp: Math.floor(Date.now() / 1000) + 300,   // should expire webToken and session token at same time
+            exp: expires.getTime() / 1000,              // expire webToken and session token at same time
             ist: 'project',
             jti: uuidv4()
         }, apiSecret, {algorithm:'HS256'}, function(err, webToken) {
@@ -53,7 +53,8 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
                     sessionId: session.sessionId, 
                     token: token, 
                     error: err,
-                    expireTime: expires
+                    expireString: expires,
+                    expireTime: expires.getTime()
                 };
             } else {
                 //console.log("jwt webToken for: "+appearance.id);
@@ -63,9 +64,10 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
                     talentDisplayName: appearance.talentDisplayName,
                     talentImageUrl: appearance.talentImageUrl,
                     sessionId: session.sessionId, 
-                    token: token, 
-                    webToken: webToken,
-                    expireTime: expires
+                    token: token,               // Used to connect tokbox sessions
+                    restToken: webToken,       // Used to control archives vis tokbox REST calls
+                    expireString: expires,
+                    expireTime: expires.getTime()
                 };
             }
             
