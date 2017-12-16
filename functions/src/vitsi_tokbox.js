@@ -53,7 +53,7 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
                     sessionId: session.sessionId, 
                     token: token, 
                     error: err,
-                    expireTime: expires.toLocaleString()
+                    expireTime: expires
                 };
             } else {
                 //console.log("jwt webToken for: "+appearance.id);
@@ -65,7 +65,7 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
                     sessionId: session.sessionId, 
                     token: token, 
                     webToken: webToken,
-                    expireTime: expires.toLocaleString()
+                    expireTime: expires
                 };
             }
             
