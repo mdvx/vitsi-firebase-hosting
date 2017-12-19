@@ -44,6 +44,7 @@ module.exports = function(exports) {
     //             res.status(err.code || 500).send(err);
     //         });
     // });
+
     /**
     * This HTTPS request create a tokbox session and token for an appearance,
     *   it replaces onAppearanceLive
