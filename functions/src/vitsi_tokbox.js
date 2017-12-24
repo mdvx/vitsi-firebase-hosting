@@ -25,8 +25,9 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
         //console.log("createSession session: "+ session.sessionId);  
         var expires = new Date(new Date().getTime() + (60 * 60 * 1000));  // 60 minutes from now in milliseconds
         var tokenOptions = {
-            role: "publisher",
-            data: `${appearance.id}`,  // Max 1024 char string
+            //role: "publisher",
+            role: 'moderator',          // lets make talent moderators
+            data: `{talentDisplayName:'${appearance.talentDisplayName}',appearanceId:'${appearance.id}'}`,   // Max 1024 char string
             expireTime: expires.getTime() / 1000  // in seconds
         };
 
@@ -76,6 +77,16 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
         });
     });
 }
+
+exports.forceDisconnect = functions.https.onRequest( (req, res) => {
+        opentok.forceDisconnect(req.query.sessionId, req.query.connectionId, function(error) {
+            if (error)
+                res.status(error.code || 500).send(error);
+            else 
+                res.status(200).send("OK");
+        });
+    }
+);
 exports.deleteTokboxSession = appearanceRef => {
     console.log("deleteTokboxSession");
     appearanceRef.child('tokbox').remove();
