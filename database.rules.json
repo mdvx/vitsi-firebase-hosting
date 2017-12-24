@@ -1,6 +1,30 @@
 {
   "rules": {
     ".read": "auth != null",
-    ".write": "auth != null"
+    ".write": "auth != null",
+    "appearances":
+    {
+        "master": {
+          ".indexOn": ["talentId", "endTimeStamp", "likes"]
+        }
+    },
+    "talent":
+    {
+        ".indexOn": ["likes"]
+    },
+    "users":
+    {
+        ".indexOn": ["lastOnline"]
+    },
+    "pledges":
+    {
+        "master": {
+          ".indexOn": ["talentId", "visitorUserId"]
+        }
+    },
+    "visits":
+    {
+        ".indexOn": ["visitorId"]
+    }
   }
 }
