@@ -23,7 +23,7 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
 
     return opentok.createSession( sessionOptions, function(err, session) {
         //console.log("createSession session: "+ session.sessionId);  
-        var expires = new Date(new Date().getTime() + (60 * 60 * 1000));  // 60 minutes from now in milliseconds
+        var expires = new Date().getTime() + (60 * 60 * 1000);  // 60 minutes from now in milliseconds
         var tokenOptions = {
             //role: "publisher",
             role: 'moderator',          // lets make talent moderators

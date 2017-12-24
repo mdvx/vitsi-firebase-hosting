@@ -97,7 +97,7 @@ module.exports = function(exports) {
             id: pledgeId,
             created: admin.database.ServerValue.TIMESTAMP,
             talentId: talentId,
-            visitorUserId: visitorId,
+            visitorId: visitorId,
             visitorName: req.query.visitorName,
             visitorImageUrl: req.query.visitorImageUrl
         };
@@ -119,7 +119,7 @@ module.exports = function(exports) {
         //         created: admin.database.ServerValue.TIMESTAMP,
         //         talentId: talentId,
         //         appearanceId: appearanceId,
-        //         visitorUserId: userId,
+        //         visitorId: userId,
         //         visitorName: req.query.visitorName,
         //         visitorImageUrl: req.query.visitorImageUrl
         //         // talentId: talentId,
@@ -153,7 +153,7 @@ module.exports = function(exports) {
         //             created: admin.database.ServerValue.TIMESTAMP,
         //             appearanceId: appearanceId,
         //             talentId: talentId,
-        //             visitorUserId: userId,
+        //             visitorId: userId,
         //             visitorName: req.query.visitorName,
         //             visitorImageUrl: req.query.visitorImageUrl
         //             // talentDisplayName: talent.name,
