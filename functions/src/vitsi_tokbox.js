@@ -28,7 +28,7 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
             //role: "publisher",
             role: 'moderator',          // lets make talent moderators
             data: `{talentDisplayName:'${appearance.talentDisplayName}',appearanceId:'${appearance.id}'}`,   // Max 1024 char string
-            expireTime: expires.getTime() / 1000  // in seconds
+            expireTime: expires / 1000  // in seconds
         };
 
         const token = session.generateToken(tokenOptions);
@@ -37,7 +37,7 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
         return jwt.sign( {
             iss: API_KEY, 
             iat: Math.floor(Date.now() / 1000) - 30,    // 30 second wiggle time
-            exp: expires.getTime() / 1000,              // expire webToken and session token at same time
+            exp: expires / 1000,              // expire webToken and session token at same time
             ist: 'project',
             jti: uuidv4()
         }, API_SECRET, {algorithm:'HS256'}, function(err, webToken) {
@@ -54,8 +54,8 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
                     sessionId: session.sessionId, 
                     token: token, 
                     error: err,
-                    expireString: expires,
-                    expireTime: expires.getTime()
+                    expireString: new Date(expires),
+                    expireTime: expires
                 };
             } else {
                 //console.log("jwt webToken for: "+appearance.id);
@@ -67,8 +67,8 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
                     sessionId: session.sessionId, 
                     token: token,               // Used to connect tokbox sessions
                     restToken: webToken,       // Used to control archives vis tokbox REST calls
-                    expireString: expires,
-                    expireTime: expires.getTime()
+                    expireString: new Date(expires),
+                    expireTime: expires
                 };
             }
             
