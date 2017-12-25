@@ -57,11 +57,11 @@ module.exports = function(exports) {
         }
         var ref = admin.database().ref(`/users/${userId}/favorites/${talentId}`); 
         ref.remove()
-        .then(function() {
-            return res.status(200).send("OK");
-        }).catch(function(err) {
-            console.error(err);
-            return res.status(err.code || 500).send(err);
-        });;
+            .then(function() {
+                return res.status(200).send("OK");
+            }).catch(function(err) {
+                console.error(err);
+                return res.status(err.code || 500).send(err);
+            });;
     });
 }
