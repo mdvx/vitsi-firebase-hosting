@@ -1,10 +1,10 @@
 const functions = require('firebase-functions');
 const admin = require('firebase-admin');
 const notifications = require('./vitsi_notifications');
-const wrap_tokbox = require('./vitsi_tokbox');
+//const wrap_tokbox = require('./vitsi_tokbox');
 module.exports = function(exports) {
-/**
- * Function to delete appearances that are old - NOT USED
+    /**
+    * Function to delete appearances that are old - NOT USED
     */
     exports.deleteOldAppearances =event => {
         var ref = event.data.ref.parent; // reference to the items
