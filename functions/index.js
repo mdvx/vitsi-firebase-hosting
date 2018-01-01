@@ -7,7 +7,7 @@ require('./src/vitsi_appearances.js')(exports);
 require('./src/vitsi_messenger.js')(exports);
 require('./src/vitsi_likes.js')(exports);
 require('./src/vitsi_maintenance.js')(exports);
-
+require('./src/vitsi_app_indexing.js')(exports);
 
 //exports.onCreateUser = functions.auth.user().onCreate(messengerModule.addWelcomeMessages);
 //exports.deleteOldLiveEvents = functions.database.ref('/events/live/{pushId}').onWrite(visitsModule.deleteOldLiveEvents);
