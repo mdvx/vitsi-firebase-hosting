@@ -2,14 +2,14 @@ const functions = require('firebase-functions');
 const admin = require('firebase-admin');
 
 module.exports = function(exports) {
-    exports.talentList = functions.https.onRequest(talentListFunc);
-    exports.talentDetails = functions.https.onRequest(talentDetailsFunc);
+    exports.talentList = functions.https.onRequest(talentList);
+    exports.talentDetails = functions.https.onRequest(talentDetails);
 }
 /**
  * request params
  *   talentId
  */
-function talentDetailsFunc(req, res) {
+function talentDetails(req, res) {
     const talentId = req.query.talentId;
     if (talentId == null) {
         log.error(req);
@@ -29,7 +29,7 @@ function talentDetailsFunc(req, res) {
  * request params
  *   talentId
  */
-function talentListFunc(req, res) {
+function talentList(req, res) {
     var ref = admin.database().ref(`/talent/`); 
     ref.once('value').then(function(snap) {
         res.status(200).send(snap.val());
