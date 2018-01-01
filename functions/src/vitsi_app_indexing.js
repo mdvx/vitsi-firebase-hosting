@@ -16,7 +16,7 @@ app.use(cors({ origin: true }));
 // app.delete('/:id', (req, res) => res.send(Widgets.delete(req.params.id)));
 // app.get('/', (req, res) => res.send(Widgets.list()));
 
-app.get('/talent/', (req,res) => {
+app.get('/', (req,res) => {
     var ref = admin.database().ref(`/talent/`); 
     ref.once('value').then(function(snap) {
         res.status(200).send(snap.val());
@@ -26,7 +26,7 @@ app.get('/talent/', (req,res) => {
     });
 });
 
-app.get('/talent/:id', (req, res) => {
+app.get('/:id', (req, res) => {
     const talentId = req.params.id;
 
     var ref = admin.database().ref(`/talent/${talentId}`); 
