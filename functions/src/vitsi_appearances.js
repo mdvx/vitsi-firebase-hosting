@@ -189,14 +189,13 @@ module.exports = function(exports) {
      * This is NONE-Functional so callCreate is used instead - these needs to be moved to XMPP
      * @returns error object or message objevt back to talent persenter
      */
-    exports.callVisitor = functions.https.onRequest((req, res) => {
+    exports.talentCallVisitor = functions.https.onRequest((req, res) => {
         const visitorId = req.query.visitorId;
         const ttl = (req.query.ttl || 30)/1000;
         const query = admin.database().ref(`/users/${visitorId}`); //.orderByChild('firebaseIdToken');
 
         return query.once('value').then(function(visitorSnap) {
             const visitor = visitorSnap.val();
-            const firebaseIdToken = visitorSnap.firebaseIdToken;
 
             const payload = {
                 data: { 
@@ -214,15 +213,13 @@ module.exports = function(exports) {
                 //     tag: req.query.talentId,   // on android, replaces existing notifications from this talent
                 // }
             };      
-            console.log(payload);
 
             var options = {
                 priority: "high",
                 timeToLive: ttl  // seconds
             };
-            console.log(options);
             
-            return admin.messaging().sendToDevice( firebaseIdToken, payload, options)
+            return admin.messaging().sendToDevice( visitor.firebaseIdToken, payload, options)
                 .then(function (response) {
                     console.log("Successfully sent message:", response);
                     res.status(200).send(response);
@@ -236,22 +233,22 @@ module.exports = function(exports) {
             res.status(err.code || 500).send(err);
         });
     });
-    exports.endCallVisitor = functions.https.onRequest((req, res) => {
-        const visitorId = req.query.userId;
+    exports.talentEndCall = functions.https.onRequest((req, res) => {
+        const visitorId = req.query.visitorId;
         const ttl = (req.query.ttl || 30)/1000;
         const query = admin.database().ref(`/users/${visitorId}`); //.orderByChild('firebaseIdToken');
 
-        return query.once('value').then(function(userSnap) {
-            const user = userSnap.val();
-            const token = user.firebaseIdToken;
+        return query.once('value').then(function(visitorSnap) {
+            const visitor = visitorSnap.val();
 
             const payload = {
                 data: { 
-                    action: req.query.action,
+                    action: req.query.action,  // talent_end_call
+                    visitorId: visitorId,
                     appearanceId: req.query.appearanceId,
                     sessionId: req.query.sessionId,
-                    // talentId: req.query.talentId,
-                    // talentDisplayName: req.query.talentDisplayName
+                    talentId: req.query.talentId,
+                    talentDisplayName: req.query.talentDisplayName
                 },
                 // notification: {
                 //     title: `${req.query.talentDisplayName} hung up`,
@@ -259,15 +256,14 @@ module.exports = function(exports) {
                 //     tag: req.query.talentId,    // on android, replaces existing notifications from this talent
                 // }
             };
-            console.log(payload);
+            //console.log(payload);
             
             var options = {
                 priority: "high",
                 timeToLive: ttl  // seconds
             };
-            console.log(options);
             
-            return admin.messaging().sendToDevice( token, payload, options)      
+            return admin.messaging().sendToDevice( visitor.firebaseIdToken, payload, options)      
                 .then(function (response) {
                     console.log("Successfully sent message:", response);
                     res.status(200).send(response);
@@ -281,5 +277,4 @@ module.exports = function(exports) {
             res.status(err.code || 500).send(err);
         });
     });
-
 }
