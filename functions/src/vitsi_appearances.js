@@ -190,18 +190,18 @@ module.exports = function(exports) {
      * @returns error object or message objevt back to talent persenter
      */
     exports.callVisitor = functions.https.onRequest((req, res) => {
-        const visitorId = req.query.userId;
+        const visitorId = req.query.visitorId;
         const ttl = (req.query.ttl || 30)/1000;
         const query = admin.database().ref(`/users/${visitorId}`); //.orderByChild('firebaseIdToken');
 
-        return query.once('value').then(function(userSnap) {
-            const user = userSnap.val();
-            const token = user.firebaseIdToken;
+        return query.once('value').then(function(visitorSnap) {
+            const visitor = visitorSnap.val();
+            const firebaseIdToken = visitorSnap.firebaseIdToken;
 
             const payload = {
                 data: { 
-                    action: req.query.action,
-                    //visitorId: req.query.userId,
+                    action: req.query.action, // "talent_call_pledge",
+                    visitorId: visitorId,
                     appearanceId: req.query.appearanceId,
                     sessionId: req.query.sessionId,
                     token: req.query.token,
@@ -222,7 +222,7 @@ module.exports = function(exports) {
             };
             console.log(options);
             
-            return admin.messaging().sendToDevice( token, payload, options)
+            return admin.messaging().sendToDevice( firebaseIdToken, payload, options)
                 .then(function (response) {
                     console.log("Successfully sent message:", response);
                     res.status(200).send(response);
