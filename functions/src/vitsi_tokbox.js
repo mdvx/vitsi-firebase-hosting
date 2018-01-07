@@ -18,8 +18,9 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
 
     console.info("called createTokboxSession: " + appearance.id); 
     
-    //var sessionOptions = { mediaMode:'routed', archiveMode: 'always' };
     var sessionOptions = { mediaMode:'routed', archiveMode: 'manual' };
+    if (appearance.autoArchive)
+        sessionOptions.archiveMode = 'always';
 
     return opentok.createSession( sessionOptions, function(err, session) {
         //console.log("createSession session: "+ session.sessionId);  
