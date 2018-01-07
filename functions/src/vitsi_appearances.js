@@ -62,12 +62,17 @@ module.exports = function(exports) {
 
         return masterAppearanceRef.once('value')
             .then(function(snap) {
-                var master = snap.val();
-                return wrap_tokbox.createTokboxSession(snap, function(tokbox) {
-                    const tokboxRef = admin.database().ref(`/tokbox/${appearanceId}`);
-                    tokboxRef.set(tokbox);
-                    res.status(200).send(tokbox);
-                });
+                if (snap.exists()) {
+                    var master = snap.val();
+                    return wrap_tokbox.createTokboxSession(snap, function(tokbox) {
+                        const tokboxRef = admin.database().ref(`/tokbox/${appearanceId}`);
+                        tokboxRef.set(tokbox);
+                        res.status(200).send(tokbox);
+                    });
+                } else {
+                    console.error("master appearance missing");
+                    res.status(500).send("master appearance missing");
+                }
             })
             .catch(function(err) {
                 console.error(err);
