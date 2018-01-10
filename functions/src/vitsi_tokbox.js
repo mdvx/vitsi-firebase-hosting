@@ -9,18 +9,20 @@ var API_KEY = '45947182',
 var OpenTok = require('opentok'),
     opentok = new OpenTok(API_KEY, API_SECRET);
 
-exports.createTokboxSession = (appearanceSnap, callback) => {
+exports.createSession = (appearanceSnap, callback) => {
     const appearance = appearanceSnap.val();
     if (appearance == null) {
-       console.error("createTokboxSession appearance is null");  
+       console.error("createSession appearance is null");  
        return;
     }
 
-    console.info("called createTokboxSession: " + appearance.id); 
+    console.log("createSession: appearance.id=" + appearance.id); 
     
     var sessionOptions = { mediaMode:'routed', archiveMode: 'manual' };
     if (appearance.autoArchive)
         sessionOptions.archiveMode = 'always';
+
+    console.log(`createSession: sessionOptions= ${sessionOptions}`); 
 
     return opentok.createSession( sessionOptions, function(err, session) {
         //console.log("createSession session: "+ session.sessionId);  
@@ -33,7 +35,7 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
         };
 
         const token = session.generateToken(tokenOptions);
-        //console.log(`createSession got session/token: ${session.sessionId}/${token}`);
+        console.log(`createSession: got session/token: ${session.sessionId}/${token}`);
 
         return jwt.sign( {
             iss: API_KEY, 
@@ -42,11 +44,11 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
             ist: 'project',
             jti: uuidv4()
         }, API_SECRET, {algorithm:'HS256'}, function(err, webToken) {
-            //console.log("jwt.sign");  
+            console.log("createSession: jwt.sign");  
             var tokbox;
 
             if (err) {
-                console.error("jwt err: "+err);
+                console.error("createSession: jwt err: "+err);
                 tokbox = { 
                     appearanceId: appearance.id,
                     talentId: appearance.talentId,
@@ -59,7 +61,7 @@ exports.createTokboxSession = (appearanceSnap, callback) => {
                     expireTime: expires
                 };
             } else {
-                //console.log("jwt webToken for: "+appearance.id);
+                console.log(`createSession: jwt webToken for: ${appearance.id}`);
                 tokbox = { 
                     appearanceId: appearance.id,
                     talentId: appearance.talentId,
