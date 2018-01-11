@@ -35,7 +35,7 @@ exports.createSession = (appearanceSnap, callback) => {
         };
 
         const token = session.generateToken(tokenOptions);
-        console.log(`createSession: got session/token: ${session.sessionId}/${token}`);
+        //console.log(`createSession: got session/token: ${session.sessionId}/${token}`);
 
         return jwt.sign( {
             iss: API_KEY, 
@@ -44,7 +44,7 @@ exports.createSession = (appearanceSnap, callback) => {
             ist: 'project',
             jti: uuidv4()
         }, API_SECRET, {algorithm:'HS256'}, function(err, webToken) {
-            console.log("createSession: jwt.sign");  
+            //console.log("createSession: jwt.sign");  
             var tokbox;
 
             if (err) {
@@ -61,7 +61,7 @@ exports.createSession = (appearanceSnap, callback) => {
                     expireTime: expires
                 };
             } else {
-                console.log(`createSession: jwt webToken for: ${appearance.id}`);
+                //console.log(`createSession: jwt webToken for: ${appearance.id}`);
                 tokbox = { 
                     appearanceId: appearance.id,
                     talentId: appearance.talentId,
@@ -76,7 +76,7 @@ exports.createSession = (appearanceSnap, callback) => {
             }
             
             if (callback) {
-                console.log(`createSession: calling callback`);
+                // console.log(`createSession: calling callback`);
                 callback(tokbox);
             }
         });

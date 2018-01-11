@@ -11,7 +11,7 @@ module.exports = function(exports) {
             res.status(500).send("appearanceId null");
             return;
         }
-        console.log("appearanceId:", appearanceId);
+        //console.log("appearanceId:", appearanceId);
         
         const masterAppearanceRef = admin.database().ref(`/appearances/master/${appearanceId}`);
 
@@ -20,7 +20,7 @@ module.exports = function(exports) {
                 if (snap.exists()) {
                     var master = snap.val();
                     wrap_tokbox.createSession(snap, function(tokbox) {
-                        console.log(`createTokboxSession.createSession: ${tokbox.sessionId}`);
+                        //console.log(`createTokboxSession.createSession: ${tokbox.sessionId}`);
                         res.status(200).send(tokbox);
 
                         const tokboxRef = admin.database().ref(`/tokbox/${appearanceId}`);
