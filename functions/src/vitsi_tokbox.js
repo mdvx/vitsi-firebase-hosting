@@ -75,8 +75,10 @@ exports.createSession = (appearanceSnap, callback) => {
                 };
             }
             
-            if (callback)
+            if (callback) {
+                console.log(`createSession: calling callback`);
                 callback(tokbox);
+            }
         });
     });
 }

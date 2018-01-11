@@ -19,8 +19,8 @@ module.exports = function(exports) {
             .then(function(snap) {
                 if (snap.exists()) {
                     var master = snap.val();
-                    return wrap_tokbox.createSession(snap, function(tokbox) {
-                        console.log(`createTokboxSession: ${tokbox}`);
+                    wrap_tokbox.createSession(snap, function(tokbox) {
+                        console.log(`createTokboxSession.createSession: ${tokbox}`);
                         const tokboxRef = admin.database().ref(`/tokbox/${appearanceId}`);
                         tokboxRef.set(tokbox);
                         res.status(200).send(tokbox);
