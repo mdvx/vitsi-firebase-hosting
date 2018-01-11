@@ -15,7 +15,7 @@ module.exports = function(exports) {
         
         const masterAppearanceRef = admin.database().ref(`/appearances/master/${appearanceId}`);
 
-        return masterAppearanceRef.once('value')
+        masterAppearanceRef.once('value')
             .then(function(snap) {
                 if (snap.exists()) {
                     var master = snap.val();
