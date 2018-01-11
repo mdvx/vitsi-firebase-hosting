@@ -20,10 +20,11 @@ module.exports = function(exports) {
                 if (snap.exists()) {
                     var master = snap.val();
                     wrap_tokbox.createSession(snap, function(tokbox) {
-                        console.log(`createTokboxSession.createSession: ${tokbox}`);
+                        console.log(`createTokboxSession.createSession: ${tokbox.sessionId}`);
+                        res.status(200).send(tokbox);
+
                         const tokboxRef = admin.database().ref(`/tokbox/${appearanceId}`);
                         tokboxRef.set(tokbox);
-                        res.status(200).send(tokbox);
                     });
                 } else {
                     console.error("master appearance missing");
