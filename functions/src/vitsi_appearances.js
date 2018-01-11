@@ -196,7 +196,7 @@ module.exports = function(exports) {
         const query = admin.database().ref(`/users/${visitorId}`); //.orderByChild('firebaseIdToken');
 
         return query.once('value').then(function(visitorSnap) {
-            const visitor = visitorSnap.val(); 
+            const visitor = visitorSnap.val();  
 
             const payload = {
                 data: { 
