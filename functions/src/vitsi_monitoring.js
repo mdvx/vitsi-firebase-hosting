@@ -36,7 +36,7 @@ module.exports = function(exports) {
                 .then(function(snap) {
                     if (snap.exists()) {
                         var appearanceId = snap.val();
-                        admin.database().ref(`/appearances/master/${appearanceId}/archive`).set(archiveId);
+                        admin.database().ref(`/appearances/master/${appearanceId}/archiveId`).set(archiveId);
                         admin.database().ref(`/appearances/master/${appearanceId}/archives/${archiveId}`).set(req.body);
                     } else {
                         console.error("appearanceId missing");
