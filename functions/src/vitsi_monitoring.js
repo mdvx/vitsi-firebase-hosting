@@ -28,8 +28,8 @@ module.exports = function(exports) {
         res.status(200).send("OK");
 
         var archiveId = req.body.id;
-        //console.log(req.body);
-        //admin.database().ref(`/monitoring/archives/${archiveId}`).set(req.body);
+        console.log(req.body);
+        admin.database().ref(`/monitoring/archives/${archiveId}`).set(req.body);
 
         if (req.body.event == "archive") {
             admin.database().ref(`/appearances/sessions/${req.body.sessionId}`).once('value')
@@ -37,7 +37,7 @@ module.exports = function(exports) {
                     if (snap.exists()) {
                         var appearanceId = snap.val();
                         admin.database().ref(`/appearances/master/${appearanceId}/archiveId`).set(archiveId);
-                        admin.database().ref(`/appearances/master/${appearanceId}/archives/${archiveId}`).set(req.body);
+                        admin.database().ref(`/appearances/master/${appearanceId}/archives`).child(archiveId).set(req.body);
                     } else {
                         console.error("appearanceId missing");
                     }
