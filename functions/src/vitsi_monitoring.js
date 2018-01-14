@@ -8,7 +8,7 @@ module.exports = function(exports) {
      * from the android app, to this cloud function
      * Session Monitoring = https://visit-770e8.firebaseapp.com/monitoring.html
      * OpenTok https://tokbox.com/developer/guides/session-monitoring/
-     * triggerUrl https://us-central1-visit-770e8.cloudfunctions.net/onMonitoring
+     * triggerUrl https://us-central1-visit-770e8.cloudfunctions.net/onSessionMonitoring
      */
     exports.onSessionMonitoring = functions.https.onRequest((req, res) => {
         res.status(200).send("OK");
@@ -27,15 +27,15 @@ module.exports = function(exports) {
     exports.onArchiveMonitoring = functions.https.onRequest((req, res) => {
         res.status(200).send("OK");
 
-        var archiveId = req.body.id;
-        console.log(req.body);
-        admin.database().ref(`/monitoring/archives/${archiveId}`).set(req.body);
+        //console.log(req.body);
+        //admin.database().ref(`/monitoring/archives/${archiveId}`).set(req.body);
 
         if (req.body.event == "archive") {
             admin.database().ref(`/appearances/sessions/${req.body.sessionId}`).once('value')
                 .then(function(snap) {
                     if (snap.exists()) {
                         var appearanceId = snap.val();
+                        var archiveId = req.body.id;
                         admin.database().ref(`/appearances/master/${appearanceId}/archiveId`).set(archiveId);
                         admin.database().ref(`/appearances/master/${appearanceId}/archives`).child(archiveId).set(req.body);
                     } else {
