@@ -16,13 +16,13 @@ exports.createSession = (appearanceSnap, callback) => {
        return;
     }
 
-    console.log("createSession: appearance.id=" + appearance.id); 
+    //console.log("createSession: appearance.id=" + appearance.id); 
     
     var sessionOptions = { mediaMode:'routed', archiveMode: 'manual' };
     if (appearance.autoArchive)
         sessionOptions.archiveMode = 'always';
 
-    console.log(`createSession: sessionOptions= ${sessionOptions}`); 
+    //console.log(`createSession: sessionOptions= ${sessionOptions}`); 
 
     return opentok.createSession( sessionOptions, function(err, session) {
         //console.log("createSession session: "+ session.sessionId);  
@@ -30,7 +30,7 @@ exports.createSession = (appearanceSnap, callback) => {
         var tokenOptions = {
             //role: "publisher",
             role: 'moderator',          // lets make talent moderators
-            data: `{talentDisplayName:'${appearance.talentDisplayName}',appearanceId:'${appearance.id}'}`,   // Max 1024 char string
+            data: `{"appearanceId":"${appearance.id}","talentDisplayName":"${appearance.talentDisplayName}"}`,   // Max 1024 char string
             expireTime: expires / 1000  // in seconds
         };
 

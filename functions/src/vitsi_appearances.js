@@ -23,8 +23,9 @@ module.exports = function(exports) {
                         //console.log(`createTokboxSession.createSession: ${tokbox.sessionId}`);
                         res.status(200).send(tokbox);
 
-                        const tokboxRef = admin.database().ref(`/tokbox/${appearanceId}`);
-                        tokboxRef.set(tokbox);
+                        admin.database().ref(`/tokbox/${appearanceId}`).set(tokbox);
+                        admin.database().ref(`/appearances/sessions/${tokbox.sessionId}`).set(appearanceId);
+                        masterAppearanceRef.child(sessions).child(tokbox.sessionId).set(tokbox.timestamp);
                     });
                 } else {
                     console.error("master appearance missing");

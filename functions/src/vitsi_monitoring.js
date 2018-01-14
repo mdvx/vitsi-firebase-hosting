@@ -16,6 +16,12 @@ module.exports = function(exports) {
         //console.log(req.body);
         admin.database().ref(`/monitoring/sessions/${req.body.sessionId}`).set(req.body);
 
+        // if (req.body.connection) {
+        //     var str = req.body.connection.data;
+        //     var data = JSON.parse(str);
+        //     admin.database().ref(`/monitoring/appearances/${req.body.sessionId}/${data.appearanceId}`).set(req.body.timestamp);
+        // }
+        
         //const formattedDate = moment().format(format);
         //console.log('OK', formattedDate);
         res.status(200).send("OK");
