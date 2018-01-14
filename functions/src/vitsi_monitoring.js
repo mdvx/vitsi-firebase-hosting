@@ -11,10 +11,9 @@ module.exports = function(exports) {
      * triggerUrl https://us-central1-visit-770e8.cloudfunctions.net/onMonitoring
      */
     exports.onSessionMonitoring = functions.https.onRequest((req, res) => {
-        //const callSnap = event.data.current;
-        //const callData = callSnap.val();
+        res.status(200).send("OK");
         //console.log(req.body);
-        admin.database().ref(`/monitoring/sessions/${req.body.sessionId}`).set(req.body);
+        admin.database().ref(`/monitoring/sessions/${req.body.sessionId}`).set(req.body.timestamp);
 
         // if (req.body.connection) {
         //     var str = req.body.connection.data;
@@ -24,17 +23,29 @@ module.exports = function(exports) {
         
         //const formattedDate = moment().format(format);
         //console.log('OK', formattedDate);
-        res.status(200).send("OK");
     });
     exports.onArchiveMonitoring = functions.https.onRequest((req, res) => {
-        //const callSnap = event.data.current;
-        //const callData = callSnap.val();
-        //console.log(req.body);
-        admin.database().ref(`/monitoring/archives/${req.body.id}`).set(req.body);
-
-        //const formattedDate = moment().format(format);
-        //console.log('OK', formattedDate);
         res.status(200).send("OK");
+
+        var archiveId = req.body.id;
+        //console.log(req.body);
+        //admin.database().ref(`/monitoring/archives/${archiveId}`).set(req.body);
+
+        if (req.body.event == "archive") {
+            admin.database().ref(`/appearances/sessions/${req.body.sessionId}`).once('value')
+                .then(function(snap) {
+                    if (snap.exists()) {
+                        var appearanceId = snap.val();
+                        admin.database().ref(`/appearances/master/${appearanceId}/archive`).set(archiveId);
+                        admin.database().ref(`/appearances/master/${appearanceId}/archives/${archiveId}`).set(req.body);
+                    } else {
+                        console.error("appearanceId missing");
+                    }
+                })
+                .catch(function(err) {
+                    console.error(err);
+                });
+        }
     });
 
 
