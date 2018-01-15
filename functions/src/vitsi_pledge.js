@@ -8,10 +8,10 @@ module.exports = function(exports) {
         .onCreate(event => {
             const pledge = event.data.val();
             //console.log(payload);
-            const query = admin.database().ref(`/users/${pledge.visitorId}`); 
+            const query = admin.database().ref(`/users/${pledge.talentId}`); 
             
             return query.once('value').then(function(talentSnap) {
-                const talent = visitorSnap.val();
+                const talent = talentSnap.val();
     
                 const payload = {
                     data: { 
