@@ -9,8 +9,7 @@ var API_KEY = '45947182',
 var OpenTok = require('opentok'),
     opentok = new OpenTok(API_KEY, API_SECRET);
 
-exports.createSession = (appearanceSnap, callback) => {
-    const appearance = appearanceSnap.val();
+exports.createSession = (appearance, callback) => {
     if (appearance == null) {
        console.error("createSession appearance is null");  
        return;
@@ -82,7 +81,6 @@ exports.createSession = (appearanceSnap, callback) => {
         });
     });
 }
-
 exports.forceDisconnect = functions.https.onRequest( (req, res) => {
         opentok.forceDisconnect(req.query.sessionId, req.query.connectionId, function(error) {
             if (error)
@@ -105,8 +103,8 @@ exports.startArchive = (sessionId, callback) => {
 exports.stopArchive = (archiveId,callback) => {
     opentok.stopArchive(archiveId, callback);
 }
-exports.listArchives = (callback) => {
-    opentok.listArchives({ count:10}, callback);  
+exports.listArchives = (sessionId, callback) => {
+    opentok.listArchives({ sessionId: sessionId }, callback);  
 }
 
 

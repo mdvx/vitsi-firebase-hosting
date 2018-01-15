@@ -16,16 +16,17 @@ module.exports = function(exports) {
         const masterAppearanceRef = admin.database().ref(`/appearances/master/${appearanceId}`);
 
         return masterAppearanceRef.once('value')
-            .then(function(snap) {
-                if (snap.exists()) {
-                    var master = snap.val();
-                    wrap_tokbox.createSession(snap, function(tokbox) {
-                        //console.log(`createTokboxSession.createSession: ${tokbox.sessionId}`);
-                        res.status(200).send(tokbox);
+            .then(function(appearanceSnap) {
+                if (appearanceSnap.exists()) {
+                    wrap_tokbox.createSession(appearanceSnap.val(), function(tokbox) {
+                        console.log(`createTokboxSession.createSession: ${appearanceId} => ${tokbox.sessionId}`);
 
-                        admin.database().ref(`/tokbox/${appearanceId}`).set(tokbox);
-                        admin.database().ref(`/appearances/sessions/${tokbox.sessionId}`).set(appearanceId);
-                        masterAppearanceRef.child(sessions).child(tokbox.sessionId).set(tokbox.timestamp);
+                        //admin.database().ref(`/tokbox/${appearanceId}`).set(tokbox);
+                        //admin.database().ref(`/appearances/sessions/${tokbox.sessionId}`).set(appearanceId);  // TODO: remove this
+                        masterAppearanceRef.child(`tokboxSessionId`).set(tokbox.sessionId);
+                        masterAppearanceRef.child(`tokbox/${tokbox.sessionId}`).set(tokbox);
+
+                        res.status(200).send(tokbox);
                     });
                 } else {
                     console.error("master appearance missing");

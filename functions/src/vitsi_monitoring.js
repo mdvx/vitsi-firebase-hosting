@@ -10,43 +10,43 @@ module.exports = function(exports) {
      * OpenTok https://tokbox.com/developer/guides/session-monitoring/
      * triggerUrl https://us-central1-visit-770e8.cloudfunctions.net/onSessionMonitoring
      */
-    exports.onSessionMonitoring = functions.https.onRequest((req, res) => {
-        res.status(200).send("OK");
-        //console.log(req.body);
-        admin.database().ref(`/monitoring/sessions/${req.body.sessionId}`).set(req.body.timestamp);
+    // exports.onSessionMonitoring = functions.https.onRequest((req, res) => {
+    //     res.status(200).send("OK");
+    //     //console.log(req.body);
+    //     admin.database().ref(`/monitoring/sessions/${req.body.sessionId}`).set(req.body.timestamp);
 
-        // if (req.body.connection) {
-        //     var str = req.body.connection.data;
-        //     var data = JSON.parse(str);
-        //     admin.database().ref(`/monitoring/appearances/${req.body.sessionId}/${data.appearanceId}`).set(req.body.timestamp);
-        // }
+    //     // if (req.body.connection) {
+    //     //     var str = req.body.connection.data;
+    //     //     var data = JSON.parse(str);
+    //     //     admin.database().ref(`/monitoring/appearances/${req.body.sessionId}/${data.appearanceId}`).set(req.body.timestamp);
+    //     // }
         
-        //const formattedDate = moment().format(format);
-        //console.log('OK', formattedDate);
-    });
-    exports.onArchiveMonitoring = functions.https.onRequest((req, res) => {
-        res.status(200).send("OK");
+    //     //const formattedDate = moment().format(format);
+    //     //console.log('OK', formattedDate);
+    // });
+    // exports.onArchiveMonitoring = functions.https.onRequest((req, res) => {
+    //     //console.log(req.body);
+    //     res.status(200).send("OK");
+    //     var archiveId = req.body.id;
 
-        //console.log(req.body);
-        //admin.database().ref(`/monitoring/archives/${archiveId}`).set(req.body);
+    //     admin.database().ref(`/monitoring/archives/${archiveId}/${req.body.updatedAt}`).set(req.body);
 
-        if (req.body.event == "archive") {
-            admin.database().ref(`/appearances/sessions/${req.body.sessionId}`).once('value')
-                .then(function(snap) {
-                    if (snap.exists()) {
-                        var appearanceId = snap.val();
-                        var archiveId = req.body.id;
-                        admin.database().ref(`/appearances/master/${appearanceId}/archiveId`).set(archiveId);
-                        admin.database().ref(`/appearances/master/${appearanceId}/archives`).child(archiveId).set(req.body);
-                    } else {
-                        console.error("appearanceId missing");
-                    }
-                })
-                .catch(function(err) {
-                    console.error(err);
-                });
-        }
-    });
+    //     // if (req.body.event == "archive") {
+    //     //     admin.database().ref(`/appearances/sessions/${req.body.sessionId}`).once('value')
+    //     //         .then(function(snap) {
+    //     //             if (snap.exists()) {
+    //     //                 var appearanceId = snap.val();
+    //     //                 admin.database().ref(`/appearances/master/${appearanceId}/archiveId`).set(archiveId);
+    //     //                 admin.database().ref(`/appearances/master/${appearanceId}/archives`).child(archiveId).set(req.body);
+    //     //             } else {
+    //     //                 console.error("appearanceId missing");
+    //     //             }
+    //     //         })
+    //     //         .catch(function(err) {
+    //     //             console.error(err);
+    //     //         });
+    //     // }
+    // });
 
 
     // TODO: this wide open - add security
@@ -78,7 +78,7 @@ module.exports = function(exports) {
         });
     });    
     exports.listArchives = functions.https.onRequest((req, res) => {
-        wrap_tokbox.listArchives((err,archives,count) => {
+        wrap_tokbox.listArchives(req.query.sessionId,(err,archives,count) => {
             if (err) {
                 res.status(err.code || 500).send(err);
             } else {
