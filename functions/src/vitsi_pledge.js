@@ -34,15 +34,12 @@ module.exports = function(exports) {
                 return admin.messaging().sendToDevice( talent.firebaseIdToken, payload, options)      
                     .then(function (response) {
                         console.log("Successfully sent message:", response);
-                        res.status(200).send(response);
                     })
                     .catch(function (err) {
                         console.error("Error sending message:", err);
-                        res.status(err.code || 500).send(err);
                     });
             }).catch(function(err) {
                 console.error(err.message);
-                res.status(err.code || 500).send(err);
             });
     });
     /**
