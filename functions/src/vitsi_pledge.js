@@ -15,7 +15,7 @@ module.exports = function(exports) {
     
                 const payload = {
                     data: { 
-                        action: "visitor_pledged",  // talent_end_call
+                        action: "visitor_pledged_notif",  // talent_end_call
                         pledgeId: event.params.pledgeId
                     },
                     notification: {
