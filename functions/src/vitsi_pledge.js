@@ -26,7 +26,7 @@ module.exports = function(exports) {
                 };
                 //console.log(payload);
                 
-                var options = {
+                var options = { 
                     //priority: "high",
                     timeToLive: 300  // seconds
                 };
