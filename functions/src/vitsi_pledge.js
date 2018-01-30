@@ -27,8 +27,8 @@ module.exports = function(exports) {
                         pledgeId: event.params.pledgeId
                     },
                     notification: {
-                        title: "New Pledge",
-                        body: "For your visit",
+                        title: "Vitsi Pledge",
+                        body: `Hi ${talent.name}, you have recieved a new pledge`,
                         tag: "pledges",    // on android, replaces existing notifications
                     }
                 };
