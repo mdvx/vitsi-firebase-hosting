@@ -18,7 +18,7 @@ module.exports = function(exports) {
                 const talent = talentSnap.val();
 
                 var pledgeRef = admin.database().ref(`/pledges/master/${event.params.pledgeId}`);
-                pledgeRef.child("talentDisplayName").set(talent.name);
+                pledgeRef.child("talentName").set(talent.name);
                 pledgeRef.child("talentImageUrl").set(talent.imageUrl);
     
                 const payload = {
@@ -28,7 +28,7 @@ module.exports = function(exports) {
                     },
                     notification: {
                         title: "Vitsi Pledge",
-                        body: `Hi ${talent.name}, you have recieved a new pledge`,
+                        body: `Hi ${talent.name}, you have received a new pledge`,
                         tag: "pledges",    // on android, replaces existing notifications
                     }
                 };
