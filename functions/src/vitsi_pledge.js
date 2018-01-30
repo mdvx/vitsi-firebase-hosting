@@ -7,20 +7,28 @@ module.exports = function(exports) {
     exports.onPledgeCreated = functions.database.ref('/pledges/master/{pledgeId}')
         .onCreate(event => {
             const pledge = event.data.val();
+
+            admin.database().ref(`/pledges/talent/${pledge.visitorId}/${pledge.talentId}`).set(true); 
+            admin.database().ref(`/pledges/visitor/${pledge.talentId}/${pledge.visitorId}`).set(true); 
+
             //console.log(payload);
             const query = admin.database().ref(`/users/${pledge.talentId}`); 
             
             return query.once('value').then(function(talentSnap) {
                 const talent = talentSnap.val();
+
+                var pledgeRef = admin.database().ref(`/pledges/master/${pledgeId}`);
+                pledgeRef.child("talentDisplayName").set(talent.name);
+                pledgeRef.child("talentImageUrl").set(talent.imageUrl);
     
                 const payload = {
                     data: { 
-                        action: "visitor_pledged_notif",  // talent_end_call
+                        action: "visitor_pledged_notif",  
                         pledgeId: event.params.pledgeId
                     },
                     notification: {
-                        title: `New Pledge`,
-                        body: "for your pledged Visit",
+                        title: "New Pledge",
+                        body: "For your visit",
                         tag: "pledges",    // on android, replaces existing notifications
                     }
                 };
@@ -52,26 +60,28 @@ module.exports = function(exports) {
      *   appearanceId  (optional)
      */
     exports.createPledge = functions.https.onRequest((req, res) => {
-        const visitorId = req.query.userId;
+        const visitorId = req.query.visitorId;
         const pledgeId = req.query.pledgeId;
         const talentId = req.query.talentId;
         var appearanceId = req.query.appearanceId;
         
         const masterPledgeRef = admin.database().ref(`/pledges/master/${pledgeId}`); 
-        const talentPledgeRef = admin.database().ref(`/pledges/talent/${talentId}/${pledgeId}`); 
-        const visitorPledgeRef = admin.database().ref(`/pledges/visitor/${visitorId}/${pledgeId}`); 
 
         var pledge = {
             id: pledgeId,
             created: admin.database.ServerValue.TIMESTAMP,
             talentId: talentId,
+            talentName: req.query.talentName,
+            talentImageUrl: req.query.talentImageUrl,
             visitorId: visitorId,
             visitorName: req.query.visitorName,
             visitorImageUrl: req.query.visitorImageUrl
         };
 
-        talentPledgeRef.set(true);
-        visitorPledgeRef.set(true);
+        // const talentPledgeRef = admin.database().ref(`/pledges/talent/${talentId}/${pledgeId}`); 
+        // const visitorPledgeRef = admin.database().ref(`/pledges/visitor/${visitorId}/${pledgeId}`); 
+        // talentPledgeRef.set(true);
+        // visitorPledgeRef.set(true);
         masterPledgeRef.set(pledge)
             .then(function() {
                 res.status(200).send(pledge);

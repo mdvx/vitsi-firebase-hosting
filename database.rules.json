@@ -28,7 +28,7 @@
     },
     "visits":
     {
-        ".indexOn": ["visitorId"]
+        ".indexOn": ["visitorId","talentId","startTime"]
     }
   }
 }
