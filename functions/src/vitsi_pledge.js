@@ -17,7 +17,7 @@ module.exports = function(exports) {
             return query.once('value').then(function(talentSnap) {
                 const talent = talentSnap.val();
 
-                var pledgeRef = admin.database().ref(`/pledges/master/${pledgeId}`);
+                var pledgeRef = admin.database().ref(`/pledges/master/${event.params.pledgeId}`);
                 pledgeRef.child("talentDisplayName").set(talent.name);
                 pledgeRef.child("talentImageUrl").set(talent.imageUrl);
     
