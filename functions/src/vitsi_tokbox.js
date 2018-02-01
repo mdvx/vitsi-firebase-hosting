@@ -2,12 +2,9 @@ const functions = require('firebase-functions');
 const jwt = require('jsonwebtoken');
 const uuidv4 = require('uuid/v4');
 
-//admin.initializeApp(functions.config().firebase);
-var API_KEY = '45947182',
-    API_SECRET = '9b5f8da83b0b66a309c2dda52ab5e7fd542fdd3a';
-
 var OpenTok = require('opentok'),
-    opentok = new OpenTok(API_KEY, API_SECRET);
+    opentok = new OpenTok( functions.config().opentok.api_key, 
+                           functions.config().opentok.api_secret);
 
 exports.createSession = (appearance, callback) => {
     if (appearance == null) {
@@ -37,12 +34,12 @@ exports.createSession = (appearance, callback) => {
         //console.log(`createSession: got session/token: ${session.sessionId}/${token}`);
 
         return jwt.sign( {
-            iss: API_KEY, 
+            iss: functions.config().opentok.api_key, 
             iat: Math.floor(Date.now() / 1000) - 30,    // 30 second wiggle time
             exp: expires / 1000,              // expire webToken and session token at same time
             ist: 'project',
             jti: uuidv4()
-        }, API_SECRET, {algorithm:'HS256'}, function(err, webToken) {
+        }, functions.config().opentok.api_secret, {algorithm:'HS256'}, function(err, webToken) {
             //console.log("createSession: jwt.sign");  
             var tokbox;
 
