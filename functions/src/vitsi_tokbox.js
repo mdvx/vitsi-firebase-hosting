@@ -6,6 +6,9 @@ var OpenTok = require('opentok'),
     opentok = new OpenTok( functions.config().opentok.api_key, 
                            functions.config().opentok.api_secret);
 
+// to configure server use:
+// firebase functions:config:set opentok.api_key='000000000' opentok.api_secret='0000000000000000000000000000000000000000000000'
+
 exports.createSession = (appearance, callback) => {
     if (appearance == null) {
        console.error("createSession appearance is null");  
