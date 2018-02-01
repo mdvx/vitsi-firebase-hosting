@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "visit-770e8"
+    "default": "visit-770e8",
+    "vitsi-prod": "vitsi-prod"
   }
 }
