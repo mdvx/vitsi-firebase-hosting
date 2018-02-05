@@ -13,7 +13,7 @@ module.exports = function(exports) {
         const talentId = req.query.talentId;
         const userId = req.query.userId;
         if (talentId == null || userId == null) {
-            log.error(req);
+            console.error(req);
             res.status(500).send("missing params");
             return;
         }
@@ -37,7 +37,7 @@ module.exports = function(exports) {
         const talentId = req.query.talentId;
         const userId = req.query.userId;
         if (talentId == null || userId == null) {
-            log.error(req);
+            console.error(req);
             return res.status(500).send("missing params");
         }
         var ref = admin.database().ref(`/users/${userId}/favorites/${talentId}`); 
@@ -52,7 +52,7 @@ module.exports = function(exports) {
         const talentId = req.query.talentId;
         const userId = req.query.userId;
         if (talentId == null || userId == null) {
-            log.error(req);
+            console.error(req);
             return res.status(500).send("missing params");
         }
         var ref = admin.database().ref(`/users/${userId}/favorites/${talentId}`); 
