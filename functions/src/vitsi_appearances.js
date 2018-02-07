@@ -41,22 +41,21 @@ module.exports = function(exports) {
     /**
      * Cleanup after appearence is deleted
      */
-    // exports.onMasterAppearanceDeleted = functions.database.ref('/appearances/master/{appearanceId}')
-    // .onDelete(event => {
+    exports.onMasterAppearanceDeleted = functions.database.ref('/appearances/master/{appearanceId}')
+    .onDelete(event => {
+        const live =  `/appearances/live/${appearanceId}`; 
+        admin.database().ref(live).remove(); 
 
-    //     const live =  `/appearances/live/${appearanceId}`; 
-    //     admin.database().ref(live).remove(); 
-
-    //     admin.database().ref("/pledges/")
-    //         .orderByChild("userId")
-    //         .equalTo(event.params.userId)
-    //         .on("value")
-    //         .then(function(snapshot) {
-    //             snapshot.forEach(function(childSnapshot) {
-    //                 childSnapshot.remove();
-    //             });
-    //         });
-    // });
+        admin.database().ref("/pledges/")
+            .orderByChild("userId")
+            .equalTo(event.params.userId)
+            .on("value")
+            .then(function(snapshot) {
+                snapshot.forEach(function(childSnapshot) {
+                    childSnapshot.remove();
+                });
+            });
+    });
     // exports.presentAppearance = functions.https.onRequest((req, res) => {
     //     const appearanceId = req.query.appearanceId;
     //     if (appearanceId == null) {
