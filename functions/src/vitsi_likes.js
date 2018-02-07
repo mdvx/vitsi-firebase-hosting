@@ -14,8 +14,7 @@ module.exports = function(exports) {
         const userId = req.query.userId;
         if (talentId == null || userId == null) {
             console.error(req);
-            res.status(500).send("missing params");
-            return;
+            return res.status(500).send(`missing request query params: ${req.query}`);
         }
         // console.log("talentId:", talentId);
         var ref = admin.database().ref(`/talent/${talentId}/likes`); 
@@ -38,7 +37,7 @@ module.exports = function(exports) {
         const userId = req.query.userId;
         if (talentId == null || userId == null) {
             console.error(req);
-            return res.status(500).send("missing params");
+            return res.status(500).send(`missing request query params: ${req.query}`);
         }
         var ref = admin.database().ref(`/users/${userId}/favorites/${talentId}`); 
         ref.set(true, function(current) {
@@ -53,7 +52,7 @@ module.exports = function(exports) {
         const userId = req.query.userId;
         if (talentId == null || userId == null) {
             console.error(req);
-            return res.status(500).send("missing params");
+            return res.status(500).send(`missing request query params: ${req.query}`);
         }
         var ref = admin.database().ref(`/users/${userId}/favorites/${talentId}`); 
         ref.remove()
