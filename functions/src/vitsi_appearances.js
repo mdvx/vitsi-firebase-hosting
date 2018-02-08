@@ -130,7 +130,7 @@ module.exports = function(exports) {
     });
     exports.talentEndCall = functions.https.onRequest((req, res) => {
         const visitorId = req.query.visitorId;
-        const ttl = (req.query.ttl || 30)/1000;
+        const ttl = (req.query.ttl/1000 || 30);
         const query = admin.database().ref(`/users/${visitorId}`); //.orderByChild('firebaseIdToken');
 
         return query.once('value').then(function(visitorSnap) {
@@ -143,7 +143,7 @@ module.exports = function(exports) {
                     appearanceId: req.query.appearanceId,
                     sessionId: req.query.sessionId,
                     talentId: req.query.talentId,
-                    talentDisplayName: req.query.talentDisplayName
+                    talentDisplayName: req.query.talentDisplayName  // superfluous
                 },
                 // notification: {
                 //     title: `${req.query.talentDisplayName} hung up`,
@@ -165,11 +165,11 @@ module.exports = function(exports) {
                 })
                 .catch(function (err) {
                     console.error("Error sending message:", err);
-                    res.status(err.code || 500).send(err);
+                    res.status(500).send(err);
                 });
         }).catch(function(err) {
             console.error(err.message);
-            res.status(err.code || 500).send(err);
+            res.status(500).send(err);
         });
     });
 }
