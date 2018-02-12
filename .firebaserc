@@ -1,7 +1,7 @@
 {
   "projects": {
-    "default": "visit-770e8",
+    "old": "visit-770e8",
     "vitsi-prod": "vitsi-prod",
-    "dev": "vitsi-dev"
+    "vitsi-dev": "vitsi-dev"
   }
 }
