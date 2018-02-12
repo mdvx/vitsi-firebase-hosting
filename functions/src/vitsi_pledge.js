@@ -3,7 +3,7 @@ const admin = require('firebase-admin');
 const notifications = require('./vitsi_notifications');
 const wrap_tokbox = require('./vitsi_tokbox');
 
-module.exports = function(exports) {
+module.exports = function(exports) { 
     exports.onPledgeCreated = functions.database.ref('/pledges/master/{pledgeId}')
         .onCreate(event => {
             const pledge = event.data.val();
