@@ -14,10 +14,17 @@
     },
     "talent":
     {
+        "$uid": {
+            ".write": "auth.uid === $uid"
+        },
         ".indexOn": ["likes"]
     },
     "users":
     {
+        "$uid": {
+            ".read": "auth.uid === $uid",
+            ".write": "auth.uid === $uid"
+        },
         ".indexOn": ["lastOnline"]
     },
     "pledges":
