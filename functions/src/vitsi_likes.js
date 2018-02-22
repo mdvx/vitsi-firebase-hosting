@@ -1,7 +1,6 @@
 const functions = require('firebase-functions');
 const admin = require('firebase-admin');
 const notifications = require('./vitsi_notifications');
-const wrap_tokbox = require('./vitsi_tokbox');
 
 module.exports = function(exports) {
     /**
@@ -10,12 +9,20 @@ module.exports = function(exports) {
      *   userId
      */
     exports.likeTalent = functions.https.onRequest((req, res) => {
+        // console.log(req.query.talentId);
+        // console.log(req.query.userId);
+        
         const talentId = req.query.talentId;
         const userId = req.query.userId;
+
         if (talentId == null || userId == null) {
             console.error(req);
             return res.status(500).send(`missing request query params: ${req.query}`);
         }
+        else if (talentId == userId) {
+            return res.status(500).send("Seriously, are you really liking yourself?");
+        }
+
         // console.log("talentId:", talentId);
         var ref = admin.database().ref(`/talent/${talentId}/likes`); 
         ref.transaction(function(currentLikes) {
@@ -61,6 +68,6 @@ module.exports = function(exports) {
             }).catch(function(err) {
                 console.error(err);
                 return res.status(err.code || 500).send(err);
-            });;
+            });
     });
-}
+};
