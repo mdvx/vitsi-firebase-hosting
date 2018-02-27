@@ -29,8 +29,8 @@ module.exports = function(exports) {
                         res.status(200).send(tokbox);
                     });
                 } else {
-                    console.error("master appearance missing");
-                    res.status(500).send("master appearance missing");
+                    console.error(`master appearance missing: ${appearanceId}`);
+                    res.status(500).send(`master appearance missing: ${appearanceId}`);
                 }
             })
             .catch(function(err) {
