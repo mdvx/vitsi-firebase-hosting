@@ -80,7 +80,7 @@ exports.createSession = (appearance, callback) => {
             }
         });
     });
-}
+};
 exports.forceDisconnect = functions.https.onRequest( (req, res) => {
         opentok.forceDisconnect(req.query.sessionId, req.query.connectionId, function(error) {
             if (error)
@@ -93,18 +93,18 @@ exports.forceDisconnect = functions.https.onRequest( (req, res) => {
 exports.deleteTokboxSession = appearanceRef => {
     console.log("deleteTokboxSession");
     appearanceRef.child('tokbox').remove();
-}
+};
 exports.getArchive = (archiveId, callback) => {
     opentok.getArchive(archiveId, callback);
-}
+};
 exports.startArchive = (sessionId, callback) => {
     opentok.startArchive(sessionId, {}, callback);
-}
+};
 exports.stopArchive = (archiveId,callback) => {
     opentok.stopArchive(archiveId, callback);
-}
+};
 exports.listArchives = (sessionId, callback) => {
     opentok.listArchives({ sessionId: sessionId }, callback);  
-}
+};
 
 

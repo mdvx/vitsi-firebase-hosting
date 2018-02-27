@@ -29,8 +29,13 @@ module.exports = function(exports) {
                         res.status(200).send(tokbox);
                     });
                 } else {
-                    console.error(new Error(`master appearance missing`), appearanceId);
-                    res.status(500).send(`master appearance missing: ${appearanceId}`);
+                    const talentId = req.query.talentId;
+
+                    console.error(new Error(`master appearance missing, setting to null for ${talentId}`), appearanceId);
+
+                    admin.database.ref(`/talent/${talentId}/nextAppearanceId`).set(null);
+
+                    res.status(500).send(`master appearance missing: ${appearanceId}, setting to null for ${talentId}`);
                 }
             })
             .catch(function(err) {
@@ -172,4 +177,4 @@ module.exports = function(exports) {
             res.status(500).send(err);
         });
     });
-}
+};
