@@ -11,7 +11,7 @@ var OpenTok = require('opentok'),
 
 exports.createSession = (appearance, callback) => {
     if (appearance == null) {
-       console.error("createSession appearance is null");  
+       console.error(new Error("createSession appearance is null"));  
        return;
     }
 
@@ -47,7 +47,7 @@ exports.createSession = (appearance, callback) => {
             var tokbox;
 
             if (err) {
-                console.error("createSession: jwt err: "+err);
+                console.error(new Error("createSession: jwt err:"), err);
                 tokbox = { 
                     appearanceId: appearance.id,
                     talentId: appearance.talentId,

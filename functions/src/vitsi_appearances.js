@@ -29,12 +29,12 @@ module.exports = function(exports) {
                         res.status(200).send(tokbox);
                     });
                 } else {
-                    console.error(new Error(`master appearance missing: ${appearanceId}`));
+                    console.error(new Error(`master appearance missing`), appearanceId);
                     res.status(500).send(`master appearance missing: ${appearanceId}`);
                 }
             })
             .catch(function(err) {
-                console.error(err);
+                console.error(new Error(err.message),err);
                 res.status(err.code || 500).send(err);
             });
     });
@@ -120,11 +120,11 @@ module.exports = function(exports) {
                     res.status(200).send(response);
                 })
                 .catch(function (err) {
-                    console.error("Error sending message:", err);
+                    console.error(new Error(err.message), err);
                     res.status(err.code || 500).send(err);
                 });
         }).catch(function(err) {
-            console.error(err.message);
+            console.error(new Error(err.message),err);
             res.status(err.code || 500).send(err);
         });
     });
@@ -164,11 +164,11 @@ module.exports = function(exports) {
                     res.status(200).send(response);
                 })
                 .catch(function (err) {
-                    console.error("Error sending message:", err);
+                    console.error(new Error(err.message), err);
                     res.status(500).send(err);
                 });
         }).catch(function(err) {
-            console.error(err.message);
+            console.error(new Error(err.message), err);
             res.status(500).send(err);
         });
     });
