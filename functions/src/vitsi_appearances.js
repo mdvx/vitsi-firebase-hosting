@@ -29,13 +29,13 @@ module.exports = function(exports) {
                         res.status(200).send(tokbox);
                     });
                 } else {
-                    const talentId = req.query.talentId;
+                    const userId = req.query.userId;
 
-                    console.error(new Error(`master appearance missing, setting to null for ${talentId}`), appearanceId);
+                    console.error(new Error(`master appearance missing, setting to null for ${userId}`), appearanceId);
 
-                    admin.database.ref(`/talent/${talentId}/nextAppearanceId`).set(null);
+                    admin.database.ref(`/users/${userId}/nextAppearanceId`).set(null);
 
-                    res.status(500).send(`master appearance missing: ${appearanceId}, setting to null for ${talentId}`);
+                    res.status(500).send(`master appearance missing: ${appearanceId}, setting to null for ${userId}`);
                 }
             })
             .catch(function(err) {
