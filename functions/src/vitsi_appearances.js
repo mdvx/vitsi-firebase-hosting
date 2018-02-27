@@ -29,7 +29,7 @@ module.exports = function(exports) {
                         res.status(200).send(tokbox);
                     });
                 } else {
-                    console.error(new Error(`master appearance missing: ${appearanceId}`);
+                    console.error(new Error(`master appearance missing: ${appearanceId}`));
                     res.status(500).send(`master appearance missing: ${appearanceId}`);
                 }
             })
