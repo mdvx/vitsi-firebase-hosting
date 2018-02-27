@@ -7,7 +7,7 @@ module.exports = function(exports) {
     exports.createTokboxSession = functions.https.onRequest((req, res) => {
         const appearanceId = req.query.appearanceId;
         if (appearanceId == null) {
-            console.error("appearanceId null");
+            console.error(new Error("appearanceId null"));
             res.status(500).send("appearanceId null");
             return;
         }
@@ -29,7 +29,7 @@ module.exports = function(exports) {
                         res.status(200).send(tokbox);
                     });
                 } else {
-                    console.error(`master appearance missing: ${appearanceId}`);
+                    console.error(new Error(`master appearance missing: ${appearanceId}`);
                     res.status(500).send(`master appearance missing: ${appearanceId}`);
                 }
             })
