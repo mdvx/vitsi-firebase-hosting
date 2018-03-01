@@ -2,6 +2,7 @@ const functions = require('firebase-functions');
 const admin = require('firebase-admin');
 const notifications = require('./vitsi_notifications');
 const wrap_tokbox = require('./vitsi_tokbox');
+const moment = require('moment');
 
 module.exports = function(exports) {
     exports.createTokboxSession = functions.https.onRequest((req, res) => {
@@ -46,6 +47,31 @@ module.exports = function(exports) {
     /**
      * Cleanup after appearence is deleted
      */
+    exports.onMasterAppearanceCreated = functions.database.ref('/appearances/master/{appearanceId}')
+    .onCreate(event => {
+        const appearance = event.data.val();
+
+        var start = moment(appearance.startTimeStamp).utc();
+        var now = moment().utc();
+        var diff = now.diff(start,"minutes");
+
+        if (Math.abs(diff) < 5 ) {
+            console.log("within window to create tokbox session: " + diff);
+
+            wrap_tokbox.createSession(appearance, function(tokbox) {
+                console.log(`createTokboxSession.createSession: ${appearanceId} => ${tokbox.sessionId}`);
+
+                //admin.database().ref(`/tokbox/${appearanceId}`).set(tokbox);
+                //admin.database().ref(`/appearances/sessions/${tokbox.sessionId}`).set(appearanceId);  // TODO: remove this
+                event.data.ref.child(`tokboxSessionId`).set(tokbox.sessionId);
+                return event.data.ref.child(`tokbox/${tokbox.sessionId}`).set(tokbox);
+            });
+            return true;
+        } else {
+            console.log(`outside window to create tokbox session: ${start} - ${now} => ${diff}`);
+            return false;
+        }
+    });
     exports.onMasterAppearanceDeleted = functions.database.ref('/appearances/master/{appearanceId}')
     .onDelete(event => {
         const live =  `/appearances/live/${event.params.appearanceId}`; 
