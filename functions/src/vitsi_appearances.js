@@ -164,6 +164,8 @@ module.exports = function(exports) {
         const ttl = (req.query.ttl/1000 || 30);
         const query = admin.database().ref(`/users/${visitorId}`); //.orderByChild('firebaseIdToken');
 
+        console.log("sessionId: " + req.query.sessionId);
+
         return query.once('value').then(function(visitorSnap) {
             const visitor = visitorSnap.val();
 
@@ -173,8 +175,7 @@ module.exports = function(exports) {
                     visitorId: visitorId,
                     appearanceId: req.query.appearanceId,
                     sessionId: req.query.sessionId,
-                    talentId: req.query.talentId,
-                    talentDisplayName: req.query.talentDisplayName  // superfluous
+                    talentId: req.query.talentId
                 },
                 // notification: {
                 //     title: `${req.query.talentDisplayName} hung up`,
