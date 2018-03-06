@@ -164,7 +164,7 @@ module.exports = function(exports) {
         const ttl = (req.query.ttl/1000 || 30);
         const query = admin.database().ref(`/users/${visitorId}`); //.orderByChild('firebaseIdToken');
 
-        console.log("sessionId: " + req.query.sessionId);
+        // console.log("sessionId: " + req.query.sessionId);
 
         return query.once('value').then(function(visitorSnap) {
             const visitor = visitorSnap.val();
