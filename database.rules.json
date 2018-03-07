@@ -14,6 +14,7 @@
     },
     "talent":
     {
+        ".read": "auth == null",
         "$uid": {
             ".write": "auth.uid === $uid"
         },
