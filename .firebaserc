@@ -1,6 +1,7 @@
 {
   "projects": {
     "prod": "vitsi-prod",
-    "dev": "vitsi-dev"
+    "dev": "vitsi-dev",
+    "default": "vitsi-dev"
   }
 }
