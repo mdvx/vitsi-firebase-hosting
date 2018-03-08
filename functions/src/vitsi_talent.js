@@ -8,11 +8,14 @@ module.exports = function(exports) {
         const user = event.data.val();
 
         if (user.talentId != null) {
-            const talentRef = admin.database().ref(`/talent/${user.talentId}`);
+            const talentImageRef = admin.database().ref(`/talent/${user.talentId}/imageUrl`);
 
-            console.log(`updating talent: ${user.talentId}`);
+            // copy file referenced in user.uploadedImageUrl (or user.imageUrl) to /talent{talentId}/avatar.jpg 
+            // update talent,imageUrl to point to new file
 
-            talentRef.child("imageUrl").set(user.uploadedImageUrl ? user.uploadedImageUrl : user.imageUrl);
+            //console.log(`updating talent: ${user.talentId}`);
+
+            //talentImageRef.set(user.uploadedImageUrl ? user.uploadedImageUrl : user.imageUrl);
         } else {
             console.log("update skipped - not talent");
         }
