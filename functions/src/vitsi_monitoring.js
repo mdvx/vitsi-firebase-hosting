@@ -50,7 +50,7 @@ module.exports = function(exports) {
                     }
                 })
                 .catch(function(err) {
-                    console.error(err);
+                    console.error(err); 
                 });
         }
     });
