@@ -10,43 +10,50 @@ module.exports = function(exports) {
      * OpenTok https://tokbox.com/developer/guides/session-monitoring/
      * triggerUrl https://us-central1-visit-770e8.cloudfunctions.net/onSessionMonitoring
      */
-    // exports.onSessionMonitoring = functions.https.onRequest((req, res) => {
-    //     res.status(200).send("OK");
-    //     //console.log(req.body);
-    //     admin.database().ref(`/monitoring/sessions/${req.body.sessionId}`).set(req.body.timestamp);
+    exports.onSessionMonitoring = functions.https.onRequest((req, res) => {
+        res.status(200).send("OK");
+        //console.log(req.body);
+        var sessionId = req.body.sessionId;
+        //admin.database().ref(`/monitoring/sessions/${sessionId}/${req.body.timestamp}`).set(req.body);
 
-    //     // if (req.body.connection) {
-    //     //     var str = req.body.connection.data;
-    //     //     var data = JSON.parse(str);
-    //     //     admin.database().ref(`/monitoring/appearances/${req.body.sessionId}/${data.appearanceId}`).set(req.body.timestamp);
-    //     // }
+        var event = req.body.event;
+
+        if (req.body.connection) {
+            var str = req.body.connection.data;
+            var data = JSON.parse(str);
+            // data.timestamp = req.body.timestamp;
+            // data.req = req;
+            admin.database().ref(`/monitoring/appearances/${sessionId}`).set(data.appearanceId);
+        }
         
-    //     //const formattedDate = moment().format(format);
-    //     //console.log('OK', formattedDate);
-    // });
-    // exports.onArchiveMonitoring = functions.https.onRequest((req, res) => {
-    //     //console.log(req.body);
-    //     res.status(200).send("OK");
-    //     var archiveId = req.body.id;
+        //const formattedDate = moment().format(format);
+        //console.log('OK', formattedDate);
+    });
+    exports.onArchiveMonitoring = functions.https.onRequest((req, res) => {
+        //console.log(req.body);
+        res.status(200).send("OK");
+        var archiveId = req.body.id;
+        var sessionId = req.body.sessionId;
+        var status = req.body.status;
 
-    //     admin.database().ref(`/monitoring/archives/${archiveId}/${req.body.updatedAt}`).set(req.body);
+        // admin.database().ref(`/monitoring/archives/${archiveId}/${req.body.updatedAt}`).set(req.body);
 
-    //     // if (req.body.event == "archive") {
-    //     //     admin.database().ref(`/appearances/sessions/${req.body.sessionId}`).once('value')
-    //     //         .then(function(snap) {
-    //     //             if (snap.exists()) {
-    //     //                 var appearanceId = snap.val();
-    //     //                 admin.database().ref(`/appearances/master/${appearanceId}/archiveId`).set(archiveId);
-    //     //                 admin.database().ref(`/appearances/master/${appearanceId}/archives`).child(archiveId).set(req.body);
-    //     //             } else {
-    //     //                 console.error("appearanceId missing");
-    //     //             }
-    //     //         })
-    //     //         .catch(function(err) {
-    //     //             console.error(err);
-    //     //         });
-    //     // }
-    // });
+        if (status == "started") {
+            admin.database().ref(`/monitoring/appearances/${sessionId}`).once('value')
+                .then(function(snap) {
+                    if (snap.exists()) {
+                        var appearanceId = snap.val();
+                        admin.database().ref(`/appearances/master/${appearanceId}/archiveId`).set(archiveId);
+                        admin.database().ref(`/appearances/master/${appearanceId}/archives`).child(archiveId).set(req.body);
+                    } else {
+                        console.error(new Error("appearanceId missing"));
+                    }
+                })
+                .catch(function(err) {
+                    console.error(err);
+                });
+        }
+    });
 
 
     // TODO: this wide open - add security
