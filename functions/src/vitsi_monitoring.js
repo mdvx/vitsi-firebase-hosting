@@ -23,7 +23,7 @@ module.exports = function(exports) {
             var data = JSON.parse(str);
             // data.timestamp = req.body.timestamp;
             // data.req = req;
-            admin.database().ref(`/monitoring/appearances/${sessionId}`).set(data.appearanceId);
+            admin.database().ref(`/appearances/sessions/${sessionId}`).set(data.appearanceId);
         }
         
         //const formattedDate = moment().format(format);
@@ -38,8 +38,8 @@ module.exports = function(exports) {
 
         // admin.database().ref(`/monitoring/archives/${archiveId}/${req.body.updatedAt}`).set(req.body);
 
-        if (status == "started") {
-            admin.database().ref(`/monitoring/appearances/${sessionId}`).once('value')
+        if (status == "uploaded") {
+            admin.database().ref(`/appearances/sessions/${sessionId}`).once('value')
                 .then(function(snap) {
                     if (snap.exists()) {
                         var appearanceId = snap.val();
