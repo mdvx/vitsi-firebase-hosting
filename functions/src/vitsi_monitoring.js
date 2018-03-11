@@ -23,7 +23,7 @@ module.exports = function(exports) {
             var data = JSON.parse(str);
             // data.timestamp = req.body.timestamp;
             // data.req = req;
-            admin.database().ref(`/appearances/sessions/${sessionId}`).set(data.appearanceId);
+            admin.database().ref(`/appearances/sessions/${sessionId}`).set(data);
         }
         
         //const formattedDate = moment().format(format);
@@ -42,9 +42,11 @@ module.exports = function(exports) {
             admin.database().ref(`/appearances/sessions/${sessionId}`).once('value')
                 .then(function(snap) {
                     if (snap.exists()) {
-                        var appearanceId = snap.val();
+                        var appearanceId = snap.val().appearanceId;
                         admin.database().ref(`/appearances/master/${appearanceId}/archiveId`).set(archiveId);
                         admin.database().ref(`/appearances/master/${appearanceId}/archives`).child(archiveId).set(req.body);
+
+                        // technically, we can now delete /appearances/sessions/${sessionId}
                     } else {
                         console.error(new Error("appearanceId missing"));
                     }
