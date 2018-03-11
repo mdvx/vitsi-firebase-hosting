@@ -1,42 +1,43 @@
 {
-  "rules": {
-    ".read": "auth != null",
-    ".write": "auth != null",
-    "messages":
-    {
-        ".indexOn": ["talentId","userId"]
-    },
-    "appearances":
-    {
-        "master": {
-          ".indexOn": ["talentId", "endTimeStamp", "likes"]
-        }
-    },
-    "talent":
-    {
-        ".read": "auth == null",
-        "$uid": {
-            ".write": "auth.uid === $uid"
-        },
-        ".indexOn": ["likes"]
-    },
-    "users":
-    {
-        "$uid": {
-            ".read": "auth.uid === $uid",
-            ".write": "auth.uid === $uid"
-        },
-        ".indexOn": ["lastOnline"]
-    },
-    "pledges":
-    {
-        "master": {
-          ".indexOn": ["talentId", "visitorId"]
-        }
-    },
-    "visits":
-    {
-        ".indexOn": ["visitorId","talentId","startTime"]
+    "rules": {
+      ".read": true,
+      ".write": "auth != null",
+      "messages":
+      {
+          ".indexOn": ["talentId","userId"]
+      },
+      "appearances":
+      {
+          "master": {
+            ".indexOn": ["talentId", "endTimeStamp", "likes"]
+          }
+      },
+      "talent":
+      {
+          ".read": true,
+          "$uid": {
+              ".write": "auth.uid === $uid"
+          },
+          ".indexOn": ["likes"]
+      },
+      "users":
+      {
+          "$uid": {
+              ".read": "auth.uid === $uid",
+              ".write": "auth.uid === $uid"
+          },
+          ".indexOn": ["lastOnline"]
+      },
+      "pledges":
+      {
+          "master": {
+            ".indexOn": ["talentId", "visitorId"]
+          }
+      },
+      "visits":
+      {
+          ".indexOn": ["visitorId","talentId","startTime"]
+      }
     }
   }
-}
+  
