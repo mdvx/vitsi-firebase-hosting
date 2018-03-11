@@ -74,7 +74,8 @@ module.exports = function(exports) {
     });
     exports.onMasterAppearanceDeleted = functions.database.ref('/appearances/master/{appearanceId}')
     .onDelete(event => {
-        const live =  `/appearances/live/${event.params.appearanceId}`; 
+        const live = `/appearances/live/${event.params.appearanceId}`; 
+        
         admin.database().ref(live).remove(); 
 
         // admin.database().ref("/pledges/")
