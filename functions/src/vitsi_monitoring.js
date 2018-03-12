@@ -44,6 +44,7 @@ module.exports = function(exports) {
                     if (snap.exists()) {
                         var appearanceId = snap.val().appearanceId;
                         admin.database().ref(`/appearances/master/${appearanceId}/archiveId`).set(archiveId);
+                        admin.database().ref(`/appearances/master/${appearanceId}/duration`).set(req.body.duration);
                         admin.database().ref(`/appearances/master/${appearanceId}/archives`).child(archiveId).set(req.body);
 
                         // technically, we can now delete /appearances/sessions/${sessionId}
