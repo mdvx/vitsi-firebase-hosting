@@ -76,7 +76,7 @@ module.exports = function(exports) {
     .onDelete(event => {
         const live = `/appearances/live/${event.params.appearanceId}`; 
         
-        admin.database().ref(live).remove(); 
+        return admin.database().ref(live).remove(); 
 
         // admin.database().ref("/pledges/")
         //     .orderByChild("userId")
