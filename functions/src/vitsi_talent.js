@@ -13,12 +13,12 @@ module.exports = function(exports) {
             // copy file referenced in user.uploadedImageUrl (or user.imageUrl) to /talent{talentId}/avatar.jpg 
             // update talent,imageUrl to point to new file
 
-            //console.log(`updating talent: ${user.talentId}`);
+            console.log(`updating talent: ${user.talentId}`);
 
-            //talentImageRef.set(user.uploadedImageUrl ? user.uploadedImageUrl : user.imageUrl);
+            return talentImageRef.set(user.uploadedImageUrl ? user.uploadedImageUrl : user.imageUrl);
         } else {
             console.log("update skipped - not talent");
+            return false;
         }
-        return true;
     });
 };

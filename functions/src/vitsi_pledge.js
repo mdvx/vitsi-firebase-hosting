@@ -35,7 +35,7 @@ module.exports = function(exports) {
                 //console.log(payload);
                 
                 var options = { 
-                    //priority: "high",
+                    priority: "high",
                     timeToLive: 300  // seconds
                 };
                 
@@ -44,10 +44,10 @@ module.exports = function(exports) {
                         console.log("Successfully sent message:", response);
                     })
                     .catch(function (err) {
-                        console.error("Error sending message:", err);
+                        console.error(err);
                     });
             }).catch(function(err) {
-                console.error(err.message);
+                console.error(err);
             });
     });
     /**
