@@ -18,4 +18,4 @@ require('./src/vitsi_talent.js')(exports);
 
 //exports.onCreateVisit = functions.database.ref('/events/live/{talentId}/visits/{visitId}').onWrite(eventsModule.onCreateVisit);
 
-
+// https://stackoverflow.com/questions/42751074/how-to-protect-firebase-cloud-function-http-endpoint-to-allow-only-firebase-auth
