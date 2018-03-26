@@ -118,7 +118,7 @@ module.exports = function(exports) {
      */
     exports.talentCallVisitor = functions.https.onRequest((req, res) => {
         const visitorId = req.query.visitorId;
-        const ttl = (req.query.ttl || 30)/1000;
+        const ttl = (req.query.ttl /1000) || 30;
         const query = admin.database().ref(`/users/${visitorId}`); //.orderByChild('firebaseIdToken');
 
         return query.once('value').then(function(visitorSnap) {
@@ -134,11 +134,12 @@ module.exports = function(exports) {
                     talentId: req.query.talentId,
                     talentDisplayName: req.query.talentDisplayName,
                 },
-                // notification: {
-                //     title: `${req.query.talentDisplayName} is calling now...`,
-                //     body: "for your pledged Visit",
-                //     tag: req.query.talentId,   // on android, replaces existing notifications from this talent
-                // }
+                notification: {
+                    title: req.query.talentDisplayName,
+                    body: "Is calling for your pledged Visit",
+                    tag: req.query.talentId,   // on android, replaces existing notifications from this talent
+                    largeIcon: `${req.query.talentImageUrl}`
+                }
             };      
 
             var options = {
