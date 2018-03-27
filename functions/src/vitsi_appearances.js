@@ -133,6 +133,7 @@ module.exports = function(exports) {
                     token: req.query.token,
                     talentId: req.query.talentId,
                     talentDisplayName: req.query.talentDisplayName,
+                    talentImageUrl: req.query.talentImageUrl,
                 },
                 notification: {
                     title: req.query.talentDisplayName,
@@ -149,15 +150,15 @@ module.exports = function(exports) {
             
             return admin.messaging().sendToDevice( visitor.firebaseIdToken, payload, options)
                 .then(function (response) {
-                    console.log("Successfully sent message:", response);
+                    //console.log("Successfully sent message:", response);
                     res.status(200).send(response);
                 })
                 .catch(function (err) {
-                    console.error(new Error(err.message), err);
+                    console.error(err);
                     res.status(err.code || 500).send(err);
                 });
         }).catch(function(err) {
-            console.error(new Error(err.message),err);
+            console.error(err.message);
             res.status(err.code || 500).send(err);
         });
     });
@@ -194,15 +195,15 @@ module.exports = function(exports) {
             
             return admin.messaging().sendToDevice( visitor.firebaseIdToken, payload, options)      
                 .then(function (response) {
-                    console.log("Successfully sent message:", response);
+                    // console.log("Successfully sent message:", response);
                     res.status(200).send(response);
                 })
                 .catch(function (err) {
-                    console.error(new Error(err.message), err);
+                    console.error(err.message);
                     res.status(500).send(err);
                 });
         }).catch(function(err) {
-            console.error(new Error(err.message), err);
+            console.error(err.message);
             res.status(500).send(err);
         });
     });
