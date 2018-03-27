@@ -40,8 +40,8 @@ module.exports = function(exports) {
                 //console.log(payload);
                 
                 var options = { 
-                    priority: "high",
-                    timeToLive: 300  // seconds
+                    priority: "low",
+                    // timeToLive: 300  // seconds
                 };
                 
                 return admin.messaging().sendToDevice( talent.firebaseIdToken, payload, options)      

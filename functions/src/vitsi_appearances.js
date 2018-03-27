@@ -139,7 +139,7 @@ module.exports = function(exports) {
                     title: req.query.talentDisplayName,
                     body: "Is calling for your pledged Visit",
                     tag: req.query.talentId,   // on android, replaces existing notifications from this talent
-                    largeIcon: `${req.query.talentImageUrl}`
+                    largeIcon: req.query.talentImageUrl
                 }
             };      
 
