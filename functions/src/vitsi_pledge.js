@@ -40,7 +40,7 @@ module.exports = function(exports) {
                 //console.log(payload);
                 
                 var options = { 
-                    priority: "low",
+                    priority: "medium",
                     // timeToLive: 300  // seconds
                 };
                 
