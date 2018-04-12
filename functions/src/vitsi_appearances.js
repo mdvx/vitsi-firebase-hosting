@@ -5,7 +5,7 @@ const wrap_tokbox = require('./vitsi_tokbox');
 const moment = require('moment');
 
 module.exports = function(exports) {
-    exports.createTokboxSession = functions.https.onRequest((req, res) => {
+    exports.tokboxCreateSession = functions.https.onRequest((req, res) => {
         const appearanceId = req.query.appearanceId;
         if (appearanceId == null) {
             console.error(new Error("appearanceId null"));
@@ -47,7 +47,7 @@ module.exports = function(exports) {
     /**
      * Cleanup after appearence is deleted
      */
-    exports.onMasterAppearanceCreated = functions.database.ref('/appearances/master/{appearanceId}')
+    exports.appearanceOnCreate = functions.database.ref('/appearances/master/{appearanceId}')
     .onCreate(event => {
         const appearance = event.data.val();
 
@@ -72,7 +72,7 @@ module.exports = function(exports) {
             return false;
         }
     });
-    exports.onMasterAppearanceDeleted = functions.database.ref('/appearances/master/{appearanceId}')
+    exports.appearanceOnDelete = functions.database.ref('/appearances/master/{appearanceId}')
     .onDelete(event => {
         const live = `/appearances/live/${event.params.appearanceId}`; 
         
