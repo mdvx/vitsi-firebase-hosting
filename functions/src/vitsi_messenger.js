@@ -7,6 +7,9 @@
 const functions = require('firebase-functions');
 const admin = require('firebase-admin');
 
+module.exports = function(exports) {
+//  exports.onUserCreate = functions.auth.user().onCreate(addWelcomeMessages);
+};
 function addWelcomeMessages(event) {
     const user = event.data;
     console.log('A new user signed in for the first time.');

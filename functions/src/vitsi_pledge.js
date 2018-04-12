@@ -65,7 +65,7 @@ module.exports = function(exports) {
      *   visitorImageUrl
      *   appearanceId  (optional)
      */
-    exports.onCreatePledge = functions.https.onRequest((req, res) => {
+    exports.pledgeCreate = functions.https.onRequest((req, res) => {
         const visitorId = req.query.visitorId;
         const pledgeId = req.query.pledgeId;
         const talentId = req.query.talentId;
