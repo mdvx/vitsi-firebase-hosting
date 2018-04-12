@@ -20,10 +20,14 @@ module.exports = function(exports) {
 
         if (req.body.connection) {
             var str = req.body.connection.data;
-            var data = JSON.parse(str);
-            // data.timestamp = req.body.timestamp;
-            // data.req = req;
-            admin.database().ref(`/appearances/sessions/${sessionId}`).set(data);
+            try {
+                var data = JSON.parse(str);
+                // data.timestamp = req.body.timestamp;
+                // data.req = req;
+                admin.database().ref(`/appearances/sessions/${sessionId}`).set(data);
+            } catch (e) {
+                console.error(e);      
+            }
         }
         
         //const formattedDate = moment().format(format);
@@ -36,16 +40,16 @@ module.exports = function(exports) {
         var sessionId = req.body.sessionId;
         var status = req.body.status;
 
-        // admin.database().ref(`/monitoring/archives/${archiveId}/${req.body.updatedAt}`).set(req.body);
+        //admin.database().ref(`/monitoring/archives/${archiveId}/${req.body.updatedAt}`).set(req.body);
 
         if (status == "uploaded") {
-            admin.database().ref(`/appearances/sessions/${sessionId}`).once('value')
+            admin.database().ref(`/appearances/sessions/${sessionId}`).once('value')  // the session has the appearanceId
                 .then(function(snap) {
                     if (snap.exists()) {
                         var appearanceId = snap.val().appearanceId;
+                        admin.database().ref(`/appearances/master/${appearanceId}/archives`).child(archiveId).set(req.body);
                         admin.database().ref(`/appearances/master/${appearanceId}/archiveId`).set(archiveId);
                         admin.database().ref(`/appearances/master/${appearanceId}/duration`).set(req.body.duration);
-                        admin.database().ref(`/appearances/master/${appearanceId}/archives`).child(archiveId).set(req.body);
 
                         // technically, we can now delete /appearances/sessions/${sessionId}
                     } else {

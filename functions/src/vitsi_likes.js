@@ -8,7 +8,7 @@ module.exports = function(exports) {
      *   talentId
      *   userId
      */
-    exports.likeTalent = functions.https.onRequest((req, res) => {
+    exports.talentLike = functions.https.onRequest((req, res) => {
         // console.log(req.query.talentId);
         // console.log(req.query.userId);
         
@@ -39,7 +39,7 @@ module.exports = function(exports) {
      *   talentId
      *   userId
      */
-    exports.favoriteTalent = functions.https.onRequest((req, res) => {
+    exports.talentFavorite = functions.https.onRequest((req, res) => {
         const talentId = req.query.talentId;
         const userId = req.query.userId;
         if (talentId == null || userId == null) {
@@ -54,7 +54,7 @@ module.exports = function(exports) {
             return res.status(err.code || 500).send(err);
         });
     });
-    exports.unFavoriteTalent = functions.https.onRequest((req, res) => {
+    exports.talentUnFavorite = functions.https.onRequest((req, res) => {
         const talentId = req.query.talentId;
         const userId = req.query.userId;
         if (talentId == null || userId == null) {
