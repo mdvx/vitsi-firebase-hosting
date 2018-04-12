@@ -4,7 +4,7 @@ const notifications = require('./vitsi_notifications');
 const wrap_tokbox = require('./vitsi_tokbox');
 
 module.exports = function(exports) { 
-    exports.onPledgeCreated = functions.database.ref('/pledges/master/{pledgeId}')
+    exports.pledgeOnCreated = functions.database.ref('/pledges/master/{pledgeId}')
         .onCreate(event => {
             const pledge = event.data.val();
 

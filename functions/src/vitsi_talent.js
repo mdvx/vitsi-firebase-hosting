@@ -3,7 +3,7 @@ const admin = require('firebase-admin');
 //const notifications = require('./vitsi_notifications');
 
 module.exports = function(exports) {
-    exports.onUserUpdated = functions.database.ref('/users/{userId}')
+    exports.userOnWrite = functions.database.ref('/users/{userId}')
     .onWrite(event => {
         const user = event.data.val();
 
