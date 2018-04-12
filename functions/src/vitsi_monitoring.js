@@ -64,7 +64,7 @@ module.exports = function(exports) {
 
 
     // TODO: this wide open - add security
-    exports.getArchive = functions.https.onRequest((req, res) => {
+    exports.archiveGet = functions.https.onRequest((req, res) => {
         wrap_tokbox.getArchive(req.query.archiveId, (err,archive) => {
             if (err) {
                 res.status(err.code || 500).send(err);
@@ -73,7 +73,7 @@ module.exports = function(exports) {
             }
         });
     });    
-    exports.stopArchive = functions.https.onRequest((req, res) => {
+    exports.archiveStop = functions.https.onRequest((req, res) => {
         wrap_tokbox.stopArchive(req.query.archiveId, (err,archive) => {
             if (err) {
                 res.status(err.code || 500).send(err);
@@ -82,7 +82,7 @@ module.exports = function(exports) {
             }
         });
     });
-    exports.startArchive = functions.https.onRequest((req, res) => {
+    exports.archiveStart = functions.https.onRequest((req, res) => {
         wrap_tokbox.startArchive(req.query.sessionId, (err,archive) => {
             if (err) {
                 res.status(err.code || 500).send(err);
@@ -91,7 +91,7 @@ module.exports = function(exports) {
             }
         });
     });    
-    exports.listArchives = functions.https.onRequest((req, res) => {
+    exports.archiveList = functions.https.onRequest((req, res) => {
         wrap_tokbox.listArchives(req.query.sessionId,(err,archives,count) => {
             if (err) {
                 res.status(err.code || 500).send(err);
