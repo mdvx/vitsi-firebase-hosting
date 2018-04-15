@@ -47,7 +47,7 @@ module.exports = function(exports) {
             return res.status(500).send(`missing request query params: ${req.query}`);
         }
         var ref = admin.database().ref(`/users/${userId}/favorites/${talentId}`); 
-        ref.set(true, function(current) {
+        ref.set(admin.database.ServerValue.TIMESTAMP, function(current) {
             return res.status(200).send("OK");
         }).catch(function(err) {
             console.error(err);
