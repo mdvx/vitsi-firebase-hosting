@@ -10,7 +10,7 @@ module.exports = function(exports) {
 
             if (pledge.visitorId == pledge.talentId) {
                 console.error(new Error(`Self pledge error: ${pledge.visitorId}`));
-                return;
+                return false;
             }
 
             admin.database().ref(`/pledges/talent/${pledge.visitorId}/${pledge.talentId}`).set(true); 
