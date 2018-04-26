@@ -18,7 +18,7 @@
           "$uid": {
               ".write": "auth.uid === $uid"
           },
-          ".indexOn": ["likes","live"]
+          ".indexOn": ["likes","live","online","lastOnline"]
       },
       "users":
       {
