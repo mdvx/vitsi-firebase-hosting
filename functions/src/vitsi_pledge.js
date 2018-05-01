@@ -16,7 +16,8 @@ module.exports = function(exports) {
                 const payload = {
                     data: { 
                         action: "visitor_pledged_notif",  
-                        pledgeId: pledgeId
+                        pledgeId: pledgeId,
+                        visitorId: visitorId
                     },
                     notification: {
                         title: "Vitsi Pledge",
