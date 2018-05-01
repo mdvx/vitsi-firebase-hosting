@@ -17,7 +17,9 @@ module.exports = function(exports) {
                     data: { 
                         action: "visitor_pledged_notif",  
                         pledgeId: pledgeId,
-                        visitorId: visitorId
+                        visitorId: pledge.visitorId,
+                        visitorName: pledge.visitorName,
+                        visitorImageUrl: pledge.visitorImageUrl
                     },
                     notification: {
                         title: "Vitsi Pledge",
