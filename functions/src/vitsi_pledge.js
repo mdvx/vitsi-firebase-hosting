@@ -22,8 +22,8 @@ module.exports = function(exports) {
                         visitorImageUrl: pledge.visitorImageUrl
                     },
                     notification: {
-                        title: "Vitsi Pledge",
-                        body: `Hi ${talentUser.name}, you have received a new pledge from ${pledge.visitorName}`,   // talent's real name
+                        title: `Pledge from ${pledge.visitorName}`,
+                        body: `Hi ${talentUser.name}, you have received a new pledge`,   // talent's real name
                         tag: "pledges",    // on android, replaces existing notifications
                         icon:  pledge.visitorImageUrl,
                         largeIcon:  pledge.visitorImageUrl
