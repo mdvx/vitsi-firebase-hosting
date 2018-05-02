@@ -31,7 +31,7 @@ module.exports = function(exports) {
                 // };
 
                 var title = `Pledge from ${pledge.visitorName}`;
-                var body = `Hi ${talentUser.name}, you have received a new pledge`;
+                var body = `Hi ${talentUser.name}, you have received a pledge, tap to present`;
 
                 const message = {
                     token: talentUser.firebaseIdToken,
