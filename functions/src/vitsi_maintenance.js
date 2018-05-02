@@ -15,7 +15,7 @@ module.exports = function(exports) {
             // create a map with all children that need to be removed
             var updates = {};
             snapshot.forEach(function(child) {
-                updates[child.key] = null
+                updates[child.key] = null;
             });
             // execute all updates in one go and return the result to end the function
             return ref.update(updates);

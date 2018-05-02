@@ -61,14 +61,7 @@ module.exports = function(exports) {
                     apns: {},  // for apple
                     webpush: {}  // for web
                 };
-                //console.log(payload);
-                
-                var options = { 
-                    // priority: "normal",
-                    // timeToLive: 300  // seconds
-                };
-                
-                // return admin.messaging().sendToDevice( talentUser.firebaseIdToken, payload, options)      
+               
                 return admin.messaging().send( message)      
                     .then(function (response) {
                         console.log("Successfully sent message:", response);

@@ -118,13 +118,16 @@ module.exports = function(exports) {
      */
     exports.talentCallVisitor = functions.https.onRequest((req, res) => {
         const visitorId = req.query.visitorId;
-        const ttl = (req.query.ttl /1000) || 30;
         const query = admin.database().ref(`/users/${visitorId}`); //.orderByChild('firebaseIdToken');
 
         return query.once('value').then(function(visitorSnap) {
             const visitor = visitorSnap.val();  
 
-            const payload = {
+            var title = `Pledge from ${pledge.visitorName}`;
+            var body = `Hi ${talentUser.name}, you have received a pledge, tap to present`;
+
+            const message = {
+                token: talentUser.firebaseIdToken,
                 data: { 
                     action: req.query.action, // "talent_call_pledge",
                     visitorId: visitorId,
@@ -138,18 +141,20 @@ module.exports = function(exports) {
                 notification: {
                     title: req.query.talentDisplayName,
                     body: "Is calling for your Visit",
-                    tag: req.query.talentId,   // on android, replaces existing notifications from this talent
-                    icon: req.query.talentImageUrl,
-                    largeIcon: req.query.talentImageUrl
-                }
-            };      
-
-            var options = {
-                priority: "high",
-                timeToLive: ttl  // seconds
+                },
+                android: {
+                    ttl: req.query.ttl || 30000,
+                    notification: {
+                        tag: req.query.talentId,   // on android, replaces existing notifications from this talent
+                        icon: req.query.talentImageUrl,
+                        color: '#ffc107'
+                    },
+                },
+                apns: {},  // for apple
+                webpush: {}  // for web
             };
-            
-            return admin.messaging().sendToDevice( visitor.firebaseIdToken, payload, options)
+
+            return admin.messaging().send( message)
                 .then(function (response) {
                     //console.log("Successfully sent message:", response);
                     res.status(200).send(response);
