@@ -23,8 +23,10 @@ module.exports = function(exports) {
                     },
                     notification: {
                         title: "Vitsi Pledge",
-                        body: `Hi ${talentUser.name}, you have received a new pledge`,   // user real name
+                        body: `Hi ${talentUser.name}, you have received a new pledge from ${pledge.visitorName}`,   // talent's real name
                         tag: "pledges",    // on android, replaces existing notifications
+                        icon:  pledge.visitorImageUrl,
+                        largeIcon:  pledge.visitorImageUrl
                     }
                 };
                 //console.log(payload);
