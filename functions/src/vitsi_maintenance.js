@@ -21,4 +21,4 @@ module.exports = function(exports) {
             return ref.update(updates);
         });
     };
-}
+};
