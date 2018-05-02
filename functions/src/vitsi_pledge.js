@@ -13,7 +13,28 @@ module.exports = function(exports) {
             // load the talent's user
             return queryTalentUser.once('value').then(function(userSnap) {
                 const talentUser = userSnap.val();
-                const payload = {
+                // const payload = {
+                //     data: { 
+                //         action: "visitor_pledged_notif",  
+                //         pledgeId: pledgeId,
+                //         visitorId: pledge.visitorId,
+                //         visitorName: pledge.visitorName,
+                //         visitorImageUrl: pledge.visitorImageUrl
+                //     },
+                //     notification: {
+                //         title: `Pledge from ${pledge.visitorName}`,
+                //         body: `Hi ${talentUser.name}, you have received a new pledge`,   // talent's real name
+                //         tag: "pledges",    // on android, replaces existing notifications
+                //         icon:  pledge.visitorImageUrl,
+                //         largeIcon:  pledge.visitorImageUrl
+                //     }
+                // };
+
+                var title = `Pledge from ${pledge.visitorName}`;
+                var body = `Hi ${talentUser.name}, you have received a new pledge`;
+
+                const message = {
+                    token: talentUser.firebaseIdToken,
                     data: { 
                         action: "visitor_pledged_notif",  
                         pledgeId: pledgeId,
@@ -22,12 +43,23 @@ module.exports = function(exports) {
                         visitorImageUrl: pledge.visitorImageUrl
                     },
                     notification: {
-                        title: `Pledge from ${pledge.visitorName}`,
-                        body: `Hi ${talentUser.name}, you have received a new pledge`,   // talent's real name
-                        tag: "pledges",    // on android, replaces existing notifications
-                        icon:  pledge.visitorImageUrl,
-                        largeIcon:  pledge.visitorImageUrl
-                    }
+                        title: title,
+                        body: body,   // talent's real name
+                    },
+                    android: {
+                        // ttl: 30 * 1000,
+                        // priority: 'normal', or 'high'
+                        notification: {
+                            // title: title,
+                            // body: body,   // talent's real name
+                            tag: "pledges",    // on android, replaces existing notifications
+                            // icon:  pledge.visitorImageUrl,
+                            // largeIcon:  pledge.visitorImageUrl,
+                            color: '#ffc107'
+                        },
+                    },
+                    apns: {},  // for apple
+                    webpush: {}  // for web
                 };
                 //console.log(payload);
                 
@@ -36,7 +68,8 @@ module.exports = function(exports) {
                     // timeToLive: 300  // seconds
                 };
                 
-                return admin.messaging().sendToDevice( talentUser.firebaseIdToken, payload, options)      
+                // return admin.messaging().sendToDevice( talentUser.firebaseIdToken, payload, options)      
+                return admin.messaging().send( message)      
                     .then(function (response) {
                         console.log("Successfully sent message:", response);
                     })
