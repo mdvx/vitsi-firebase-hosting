@@ -117,36 +117,38 @@ module.exports = function(exports) {
      * @returns error object or message objevt back to talent persenter
      */
     exports.talentCallVisitor = functions.https.onRequest((req, res) => {
-        const visitorId = req.query.visitorId;
-        const query = admin.database().ref(`/users/${visitorId}`); //.orderByChild('firebaseIdToken');
+        const q = req.query;
+        const ref = admin.database().ref(`/users/${q.visitorId}`);
 
-        return query.once('value').then(function(visitorSnap) {
+        return ref.once('value').then(function(visitorSnap) {
             const visitor = visitorSnap.val();  
-
-            var title = `Pledge from ${pledge.visitorName}`;
-            var body = `Hi ${talentUser.name}, you have received a pledge, tap to present`;
+            
+            var title = `Calling ${visitor.name}`;
+            var body = `For your pledge with ${q.talentDisplayName}`;
 
             const message = {
-                token: talentUser.firebaseIdToken,
+                token: visitor.firebaseIdToken,
                 data: { 
-                    action: req.query.action, // "talent_call_pledge",
-                    visitorId: visitorId,
-                    appearanceId: req.query.appearanceId,
-                    sessionId: req.query.sessionId,
-                    token: req.query.token,
-                    talentId: req.query.talentId,
-                    talentDisplayName: req.query.talentDisplayName,
-                    talentImageUrl: req.query.talentImageUrl,
+                    action: q.action, // "talent_call_pledge",
+                    visitorId: q.visitorId,
+                    visitorName: visitor.name,
+                    visitorImageUrl: visitor.uploadedImageUrl || visitor.imageUrl,
+                    talentId: q.talentId,
+                    talentDisplayName: q.talentDisplayName,
+                    talentImageUrl: q.talentImageUrl,
+                    appearanceId: q.appearanceId,
+                    tokboxSessionId: q.tokboxSessionId,
+                    tokboxSessionToken: q.tokboxSessionToken,
                 },
                 notification: {
-                    title: req.query.talentDisplayName,
-                    body: "Is calling for your Visit",
+                    title: title,
+                    body: body,
                 },
                 android: {
-                    ttl: req.query.ttl || 30000,
+                    ttl: 30000,
                     notification: {
-                        tag: req.query.talentId,   // on android, replaces existing notifications from this talent
-                        icon: req.query.talentImageUrl,
+                        tag: q.talentId,   // on android, replaces existing notifications from this talent
+                        icon: q.talentImageUrl,
                         color: '#ffc107'
                     },
                 },
@@ -154,6 +156,7 @@ module.exports = function(exports) {
                 webpush: {}  // for web
             };
 
+            console.log(message);
             return admin.messaging().send( message)
                 .then(function (response) {
                     //console.log("Successfully sent message:", response);
@@ -161,10 +164,12 @@ module.exports = function(exports) {
                 })
                 .catch(function (err) {
                     console.error(err);
+                    console.log(q);
                     res.status(err.code || 500).send(err);
                 });
         }).catch(function(err) {
-            console.error(err.message);
+            console.error(err);
+            console.log(q);
             res.status(err.code || 500).send(err);
         });
     });
