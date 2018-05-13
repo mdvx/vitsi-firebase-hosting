@@ -73,44 +73,6 @@ module.exports = function(exports) {
             return false;
         }
     });
-    exports.appearanceOnDelete = functions.database.ref('/appearances/master/{appearanceId}')
-    .onDelete(event => {
-        const live = `/appearances/live/${event.params.appearanceId}`; 
-        
-        return admin.database().ref(live).remove(); 
-
-        // admin.database().ref("/pledges/")
-        //     .orderByChild("userId")
-        //     .equalTo(event.params.userId)
-        //     .on("value")
-        //     .then(function(snapshot) {
-        //         snapshot.forEach(function(childSnapshot) {
-        //             childSnapshot.remove();
-        //         });
-        //     });
-    });
-    // exports.presentAppearance = functions.https.onRequest((req, res) => {
-    //     const appearanceId = req.query.appearanceId;
-    //     if (appearanceId == null) {
-    //         res.status(500).send("appearanceId null");
-    //         return;
-    //     }
-    //     console.log("appearanceId:", appearanceId);
-    //     const masterAppearanceRef = admin.database().ref(`/appearances/master/${appearanceId}`); 
-    //     const liveAppearanceRef = admin.database().ref(`/appearances/live/${appearanceId}`); 
-
-    //     return masterAppearanceRef.once('value')
-    //         .then(function(snap) {
-    //             var masterAppearance = snap.val();
-    //             liveAppearanceRef.set(true);  // copy master appearance to live appearance
-    //             res.status(200).send(masterAppearance);
-
-    //         }).catch(function(err) {
-    //             console.error(err);
-    //             res.status(err.code || 500).send(err);
-    //         });
-    // });
-
     /**
      * This HTTPS request sends a notification to the visitor when the talent is calling
      *   The users firebaseIdToken is retrived from the user tree and the notifications is built and sent
@@ -149,8 +111,8 @@ module.exports = function(exports) {
                     ttl: 30000,
                     notification: {
                         tag: q.talentId,   // on android, replaces existing notifications from this talent
-                        icon: q.talentImageUrl,
-                        color: '#ffc107'
+                        icon: 'ic_notifications_black_24dp',
+                        // color: '#ffc107'
                     },
                 },
                 apns: {},  // for apple
@@ -174,48 +136,84 @@ module.exports = function(exports) {
         });
     });
     exports.talentEndCall = functions.https.onRequest((req, res) => {
-        const visitorId = req.query.visitorId;
-        const ttl = (req.query.ttl/1000 || 30);
-        const query = admin.database().ref(`/users/${visitorId}`); //.orderByChild('firebaseIdToken');
+        const q = req.query;
+        const ref = admin.database().ref(`/users/${q.visitorId}`);
 
-        // console.log("sessionId: " + req.query.sessionId);
+        return ref.once('value').then(function(visitorSnap) {
+            const visitor = visitorSnap.val();  
+            var title = `Calling ${visitor.name}`;
 
-        return query.once('value').then(function(visitorSnap) {
-            const visitor = visitorSnap.val();
-
-            const payload = {
+            const message = {
+                token: visitor.firebaseIdToken,
                 data: { 
                     action: req.query.action,  // talent_end_call
-                    visitorId: visitorId,
-                    appearanceId: req.query.appearanceId,
-                    sessionId: req.query.sessionId,
-                    talentId: req.query.talentId
+                    visitorId: q.visitorId,
+                    appearanceId: q.appearanceId,
+                    talentId: q.talentId
                 },
-                // notification: {
-                //     title: `${req.query.talentDisplayName} hung up`,
-                //     body: "for your pledged Visit",
-                //     tag: req.query.talentId,    // on android, replaces existing notifications from this talent
-                // }
+                notification: {
+                    title: title,
+                    body: `${q.talentDisplayName} hung up`,
+                },
+                android: {
+                    ttl: 30000,
+                    notification: {
+                        icon: 'ic_notifications_black_24dp',
+                        tag: q.talentId
+                    }
+                }
             };
-            //console.log(payload);
+            console.log(message);
             
-            var options = {
-                priority: "high",
-                timeToLive: ttl  // seconds
-            };
-            
-            return admin.messaging().sendToDevice( visitor.firebaseIdToken, payload, options)      
+            return admin.messaging().send( message)      
                 .then(function (response) {
                     // console.log("Successfully sent message:", response);
-                    res.status(200).send(response);
+                    res.status(200).send({ response: response });
                 })
                 .catch(function (err) {
-                    console.error(err.message);
-                    res.status(500).send(err);
+                    console.error(err);
+                    res.status(500).send(new Error(err));
                 });
         }).catch(function(err) {
-            console.error(err.message);
-            res.status(500).send(err);
+            console.error(err);
+            res.status(500).send(new Error(err));
         });
     });
+    exports.appearanceOnDelete = functions.database.ref('/appearances/master/{appearanceId}')
+    .onDelete(event => {
+        const live = `/appearances/live/${event.params.appearanceId}`; 
+        
+        return admin.database().ref(live).remove(); 
+
+        // admin.database().ref("/pledges/")
+        //     .orderByChild("userId")
+        //     .equalTo(event.params.userId)
+        //     .on("value")
+        //     .then(function(snapshot) {
+        //         snapshot.forEach(function(childSnapshot) {
+        //             childSnapshot.remove();
+        //         });
+        //     });
+    });
+    // exports.presentAppearance = functions.https.onRequest((req, res) => {
+    //     const appearanceId = req.query.appearanceId;
+    //     if (appearanceId == null) {
+    //         res.status(500).send("appearanceId null");
+    //         return;
+    //     }
+    //     console.log("appearanceId:", appearanceId);
+    //     const masterAppearanceRef = admin.database().ref(`/appearances/master/${appearanceId}`); 
+    //     const liveAppearanceRef = admin.database().ref(`/appearances/live/${appearanceId}`); 
+
+    //     return masterAppearanceRef.once('value')
+    //         .then(function(snap) {
+    //             var masterAppearance = snap.val();
+    //             liveAppearanceRef.set(true);  // copy master appearance to live appearance
+    //             res.status(200).send(masterAppearance);
+
+    //         }).catch(function(err) {
+    //             console.error(err);
+    //             res.status(err.code || 500).send(err);
+    //         });
+    // });
 };
