@@ -32,16 +32,17 @@ module.exports = function(exports) {
                 } else {
                     const userId = req.query.userId;
 
-                    console.error(new Error(`master appearance missing, setting to null for ${userId}`), appearanceId);
+                    var err = new Error(`master appearance missing: ${appearanceId}, setting to null for ${userId}`);
+                    console.error(err);
 
                     admin.database.ref(`/users/${userId}/nextAppearanceId`).set(null);
 
-                    res.status(500).send(`master appearance missing: ${appearanceId}, setting to null for ${userId}`);
+                    res.status(500).send(err);
                 }
             })
             .catch(function(err) {
-                console.error(new Error(err.message),err);
-                res.status(err.code || 500).send(err);
+                console.error(err);
+                res.status(err.code || 500).send(new Error(err));
             });
     });
     /**
@@ -159,18 +160,17 @@ module.exports = function(exports) {
             console.log(message);
             return admin.messaging().send( message)
                 .then(function (response) {
-                    //console.log("Successfully sent message:", response);
-                    res.status(200).send(response);
+                    res.status(200).send({ response: response } );
                 })
                 .catch(function (err) {
                     console.error(err);
                     console.log(q);
-                    res.status(err.code || 500).send(err);
+                    res.status(err.code || 500).send(new Error(err));
                 });
         }).catch(function(err) {
             console.error(err);
             console.log(q);
-            res.status(err.code || 500).send(err);
+            res.status(err.code || 500).send(new Error(err));
         });
     });
     exports.talentEndCall = functions.https.onRequest((req, res) => {
