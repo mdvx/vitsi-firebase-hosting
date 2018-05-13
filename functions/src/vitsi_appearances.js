@@ -4,6 +4,8 @@ const notifications = require('./vitsi_notifications');
 const wrap_tokbox = require('./vitsi_tokbox');
 const moment = require('moment');
 
+const notif_icon = "ic_share_black_24dp";
+
 module.exports = function(exports) {
     exports.tokboxCreateSession = functions.https.onRequest((req, res) => {
         const appearanceId = req.query.appearanceId;
@@ -111,15 +113,16 @@ module.exports = function(exports) {
                     ttl: 30000,
                     notification: {
                         tag: q.talentId,   // on android, replaces existing notifications from this talent
-                        icon: 'ic_notifications_black_24dp',
-                        // color: '#ffc107'
+                        icon: notif_icon,
+                        // color: '#ffc107',
+                        // number: not supported
                     },
                 },
                 apns: {},  // for apple
                 webpush: {}  // for web
             };
 
-            console.log(message);
+            // console.log(message);
             return admin.messaging().send( message)
                 .then(function (response) {
                     res.status(200).send({ response: response } );
@@ -149,7 +152,8 @@ module.exports = function(exports) {
                     action: req.query.action,  // talent_end_call
                     visitorId: q.visitorId,
                     appearanceId: q.appearanceId,
-                    talentId: q.talentId
+                    talentId: q.talentId,
+                    talentImageUrl: q.talentImageUrl
                 },
                 notification: {
                     title: title,
@@ -158,13 +162,12 @@ module.exports = function(exports) {
                 android: {
                     ttl: 30000,
                     notification: {
-                        icon: 'ic_notifications_black_24dp',
+                        icon: notif_icon,
                         tag: q.talentId
                     }
                 }
             };
-            console.log(message);
-            
+            // console.log(message);
             return admin.messaging().send( message)      
                 .then(function (response) {
                     // console.log("Successfully sent message:", response);
